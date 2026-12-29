@@ -100,7 +100,7 @@ select tests.ok(((stock_item_report(:'cable_id'::uuid, '2000-01-01', karachi_tod
 select tests.ok(((stock_item_report(:'cable_id'::uuid, '2000-01-01', karachi_today())->>'closing')::int) = 12, 'single item report closing is 12');
 select tests.ok((sales_report_summary(karachi_today(), karachi_today())->>'total_sales')::numeric = 62500, 'daily sales report totals 62500');
 select tests.ok((sales_report_summary(karachi_today(), karachi_today())->>'gross_profit')::numeric = 16000, 'daily gross profit totals 16000');
-select tests.ok((stock_as_of(karachi_today()) where category_name = 'Data Cables' and product_id = :'cable_id'::uuid) is not null, 'category report includes the cable');
+select tests.ok((select count(*) from stock_as_of(karachi_today()) where category_name = 'Data Cables' and product_id = :'cable_id'::uuid) = 1, 'category report includes the cable');
 
 -- TEST 6: employee, device approval, cashier restrictions and multi-device sync
 select (create_employee('Cashier One', false, false, 0)->>'id') as cashier1_id \gset

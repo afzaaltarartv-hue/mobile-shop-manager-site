@@ -181,9 +181,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const sb = supabase();
       const { data, error } = await sb.auth.signUp({ email: adminEmail(), password: code });
-      if (error) throw new Error(error.message);
+      if (error) {
+        if (/already registered|already been registered|user already exists/i.test(error.message)) {
+          const { error: signInError } = await sb.auth.signInWithPassword({ email: adminEmail(), password: code });
+          if (signInError) throw new Error("This owner login already exists, but the setup code is incorrect. Use the existing owner code or reset it in Supabase.");
+        } else {
+          throw new Error(error.message);
+        }
+      }
       if (!data.session) {
-        throw new Error("Email confirmation is enabled on this Supabase project. Disable email confirmation for the internal owner account, then try again.");
+        const { data: signedIn, error: signInError } = await sb.auth.signInWithPassword({ email: adminEmail(), password: code });
+        if (signInError || !signedIn.session) {
+          throw new Error("Email confirmation is enabled on this Supabase project. Disable email confirmation for the internal owner account (or create the owner user manually), then try again.");
+        }
       }
       const { error: bootError } = await sb.rpc("bootstrap_admin", { p_full_name: fullName.trim() });
       if (bootError) {
