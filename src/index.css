@@ -1,0 +1,131 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply bg-ink text-slate-100 antialiased;
+  background-image:
+    radial-gradient(1000px 520px at 8% -10%, rgba(56, 217, 169, 0.1), transparent 58%),
+    radial-gradient(800px 480px at 100% 0%, rgba(245, 184, 75, 0.07), transparent 55%);
+  background-attachment: fixed;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #334155 transparent;
+}
+
+::selection {
+  background: rgba(56, 217, 169, 0.32);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.field {
+  @apply w-full rounded-xl border border-line bg-ink/70 px-3.5 py-3 text-base text-white outline-none transition placeholder:text-slate-500 focus:border-mint/70 focus:ring-2 focus:ring-mint/15 disabled:opacity-50;
+  min-height: 48px;
+}
+
+.label {
+  @apply mb-1.5 block text-sm font-medium text-slate-300;
+}
+
+.card {
+  @apply rounded-2xl border border-line/80 bg-panel/80 shadow-card backdrop-blur-sm;
+}
+
+.table-wrap {
+  @apply overflow-x-auto rounded-2xl border border-line/70;
+}
+
+.data-table {
+  @apply w-full min-w-[680px] border-collapse text-left text-sm;
+}
+
+.data-table thead th {
+  @apply sticky top-0 z-10 whitespace-nowrap bg-[#162235] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400;
+}
+
+.data-table tbody td {
+  @apply border-t border-line/60 px-4 py-3.5 align-middle;
+}
+
+.data-table tbody tr {
+  @apply transition-colors hover:bg-white/[0.025];
+}
+
+.data-table tfoot td {
+  @apply border-t border-line px-4 py-3 font-semibold text-white;
+}
+
+.pill {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  body > #root {
+    display: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-area {
+    display: block !important;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 80mm;
+    padding: 4mm;
+    color: #000 !important;
+    background: #fff !important;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .print-area * {
+    color: #000 !important;
+    border-color: #bbb !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
