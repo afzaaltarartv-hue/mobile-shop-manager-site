@@ -53,6 +53,7 @@ interface MovementRow {
 interface ItemReport {
   product: { id: string; name: string; sku: string; brand_name?: string; category_name?: string; quantity?: number };
   opening: number;
+  initial: number;
   purchased: number;
   sold: number;
   customer_returns: number;
@@ -415,16 +416,16 @@ export default function StockReports() {
                 <div><h2 className="text-lg font-bold text-white">{itemReport.product.name}</h2><p className="text-xs text-slate-500">{itemReport.product.sku} · {[itemReport.product.brand_name, itemReport.product.category_name].filter(Boolean).join(" · ")}</p></div>
                 <Badge tone={num(itemReport.closing) <= 0 ? "red" : "green"}>Closing stock {itemReport.closing}</Badge>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+              <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
                 {[
-                  ["Opening stock", itemReport.opening], ["Purchased", itemReport.purchased], ["Sold", itemReport.sold],
+                  ["Opening stock", itemReport.opening], ["Initial stock", itemReport.initial], ["Purchased", itemReport.purchased], ["Sold", itemReport.sold],
                   ["Customer returns", itemReport.customer_returns], ["Damaged", itemReport.damaged], ["Lost", itemReport.lost], ["Adjustments", itemReport.adjustments],
                 ].map(([label, value]) => (
                   <Card key={String(label)} className="p-3.5"><p className="text-[11px] text-slate-500">{label}</p><p className="mt-1 text-xl font-bold text-white">{num(value)}</p></Card>
                 ))}
               </div>
               <div className="mt-3 rounded-2xl border border-mint/20 bg-mint/5 px-4 py-3 text-sm text-slate-300">
-                Opening {itemReport.opening} + purchases {itemReport.purchased} + customer returns {itemReport.customer_returns} + adjustments {itemReport.adjustments} − sales {itemReport.sold} − supplier returns {itemReport.supplier_returns} − damaged {itemReport.damaged} − lost {itemReport.lost} = <b className="text-mint">closing {itemReport.closing}</b>
+                Opening {itemReport.opening} + initial {itemReport.initial} + purchases {itemReport.purchased} + customer returns {itemReport.customer_returns} + adjustments {itemReport.adjustments} − sales {itemReport.sold} − supplier returns {itemReport.supplier_returns} − damaged {itemReport.damaged} − lost {itemReport.lost} = <b className="text-mint">closing {itemReport.closing}</b>
               </div>
               <Card className="mt-4 p-4">
                 <h3 className="font-bold text-white">Stock movement history</h3>
@@ -478,7 +479,7 @@ export default function StockReports() {
         <div className="print-area" aria-hidden="true">
           <div style={{ textAlign: "center", marginBottom: 8 }}><div style={{ fontSize: 17, fontWeight: 800 }}>Stock Movement Report</div><div style={{ fontWeight: 700 }}>{itemReport.product.name}</div><div>{singleFrom} to {singleTo}</div></div>
           <div style={{ borderTop: "1px dashed #999", borderBottom: "1px dashed #999", padding: "5px 0", margin: "6px 0", fontSize: 10 }}>
-            <div>Opening: {itemReport.opening} · Purchased: {itemReport.purchased} · Sold: {itemReport.sold}</div>
+            <div>Opening: {itemReport.opening} · Initial: {itemReport.initial} · Purchased: {itemReport.purchased} · Sold: {itemReport.sold}</div>
             <div>Customer returns: {itemReport.customer_returns} · Supplier returns: {itemReport.supplier_returns}</div>
             <div>Damaged: {itemReport.damaged} · Lost: {itemReport.lost} · Adjustments: {itemReport.adjustments}</div>
             <div style={{ fontWeight: 800 }}>Closing stock: {itemReport.closing}</div>

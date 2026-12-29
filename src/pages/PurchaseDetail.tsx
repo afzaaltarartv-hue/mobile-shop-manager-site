@@ -167,7 +167,7 @@ export default function PurchaseDetail() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-4"><p className="text-xs text-slate-500">Invoice total</p><p className="mt-1 text-2xl font-bold text-white">{money(purchase.total)}</p></Card>
-        <Card className="p-4"><p className="text-xs text-slate-500">Paid so far</p><p className="mt-1 text-2xl font-bold text-mint">{money(num(purchase.total) - num(purchase.balance))}</p></Card>
+        <Card className="p-4"><p className="text-xs text-slate-500">Paid so far</p><p className="mt-1 text-2xl font-bold text-mint">{money(purchase.amount_paid)}</p><p className="mt-1 text-[11px] text-slate-600">Supplier returns reduce the invoice balance separately.</p></Card>
         <Card className="p-4"><p className="text-xs text-slate-500">Remaining payable</p><p className="mt-1 text-2xl font-bold text-amber">{money(purchase.balance)}</p></Card>
         <Card className="p-4"><p className="text-xs text-slate-500">Items / units</p><p className="mt-1 text-2xl font-bold text-white">{items.length} <span className="text-base font-medium text-slate-500">/ {items.reduce((s, i) => s + num(i.quantity), 0)}</span></p></Card>
       </div>
@@ -250,7 +250,7 @@ export default function PurchaseDetail() {
         </form>
       </Modal>
 
-      <Modal open={!!returnItem} onClose={() => setReturnItem(null)} title={`Return to supplier · ${returnItem?.name || ""}`} footer={
+      <Modal open={!!returnItem} onClose={() => setReturnItem(null)} title={`Return to supplier · ${returnItem?.product_name || ""}`} footer={
         <>
           <Button variant="ghost" onClick={() => setReturnItem(null)}>Cancel</Button>
           <Button type="submit" form="return-form" loading={returnSaving} variant="amber" icon={<RotateCcw size={17} />}>Record return</Button>

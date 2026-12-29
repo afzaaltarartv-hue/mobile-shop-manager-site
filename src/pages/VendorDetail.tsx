@@ -186,7 +186,7 @@ export default function VendorDetail() {
                       <td className="whitespace-nowrap">{dateShort(p.purchase_date)}</td>
                       <td>{p.invoice_no || "—"}</td>
                       <td className="text-right font-semibold text-white">{money(p.total)}</td>
-                      <td className="text-right text-mint">{money(num(p.total) - num(p.balance))}</td>
+                      <td className="text-right text-mint">{money(p.amount_paid)}</td>
                       <td className="text-right"><Badge tone={num(p.balance) > 0 ? "amber" : "green"}>{money(p.balance)}</Badge></td>
                       <td className="text-right"><Button size="sm" variant="secondary" onClick={() => navigate(`/purchases/${p.id}`)}>Open</Button></td>
                     </tr>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -15,10 +15,10 @@ import {
 import { supabase } from "../lib/supabase";
 import { useStaff } from "../lib/auth";
 import { useRefreshTick } from "../lib/hooks";
-import { csvEscape, dateRangeFor, dateShort, dateTime, downloadBlob, errorMessage, karachiToday, money, num, pct, safeFileName } from "../lib/format";
+import { csvEscape, dateRangeFor, dateShort, dateTime, downloadBlob, errorMessage, karachiToday, money, num, pct, safeFileName, uid } from "../lib/format";
 import type { ReceiptData } from "../components/Receipt";
 import { ReceiptModal } from "../components/Receipt";
-import { Badge, Button, Card, Empty, ErrorBanner, Field, Input, Loading, Modal, PageHeader, Select, cx } from "../components/ui";
+import { Badge, Button, Card, Empty, ErrorBanner, Field, Input, Loading, Modal, PageHeader, Select, Textarea, Toggle, cx } from "../components/ui";
 
 interface SalesRow {
   id: string;
@@ -102,6 +102,13 @@ export default function SalesReports() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [reload, setReload] = useState(0);
+  const [refundSale, setRefundSale] = useState<SalesRow | null>(null);
+  const [refundMethod, setRefundMethod] = useState("cash");
+  const [refundRestock, setRefundRestock] = useState(false);
+  const [refundReason, setRefundReason] = useState("");
+  const [refundError, setRefundError] = useState("");
+  const [refundSaving, setRefundSaving] = useState(false);
+  const [refundRequest, setRefundRequest] = useState(() => uid());
 
   const range = useMemo(() => {
     if (preset === "custom") return { from: customFrom || "2000-01-01", to: customTo || karachiToday(), label: "Custom range" };
@@ -227,8 +234,7 @@ export default function SalesReports() {
     }
   }
 
-  function exportRows(kind: "csv" | "excel") {
-    const headers = [
+  function exportRows(kind: "csv" | "excel") {    const headers = [
       "Bill No", "Date", "Time", "Cashier", "Customer", "Items", "Units", "Payment methods", "Subtotal", "Discount", "Total",
       ...(isAdmin ? ["Cost of goods", "Gross profit"] : []), "Credit amount", "Status",
     ];
@@ -253,6 +259,36 @@ export default function SalesReports() {
       const escapeHtml = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const html = `<html><head><meta charset="utf-8"></head><body><table border="1"><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${body.map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
       downloadBlob(html, `${safeFileName(name)}.xls`, "application/vnd.ms-excel");
+    }
+  }
+
+  async function processRefund(e: FormEvent) {
+    e.preventDefault();
+    if (!refundSale) return;
+    setRefundError("");
+    if (!refundReason.trim()) return setRefundError("Enter the reason for this refund.");
+    setRefundSaving(true);
+    try {
+      const { error: err } = await supabase().rpc("process_refund", {
+        p_sale_id: refundSale.id,
+        p_amount: num(refundSale.total),
+        p_reason: refundReason.trim(),
+        p_restock: refundRestock,
+        p_method: refundMethod,
+        p_client_request_id: refundRequest,
+      });
+      if (err) throw err;
+      setRefundSale(null);
+      setRefundReason("");
+      setRefundRestock(false);
+      setRefundMethod("cash");
+      setRefundRequest(uid());
+      setReload((n) => n + 1);
+      window.dispatchEvent(new CustomEvent("msm:refresh"));
+    } catch (err) {
+      setRefundError(errorMessage(err));
+    } finally {
+      setRefundSaving(false);
     }
   }
 
@@ -392,11 +428,37 @@ export default function SalesReports() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Button icon={<Printer size={17} />} onClick={() => { setReceipt({ ...receipt }); setDetail(null); }} className="flex-1">Open printable receipt</Button>
+              {isAdmin && detail?.status === "completed" && num(detail.credit_amount) === 0 && (
+                <Button variant="danger" onClick={() => { setRefundSale(detail); setRefundMethod("cash"); setRefundRestock(false); setRefundReason(""); setRefundError(""); setRefundRequest(uid()); setDetail(null); setReceipt(null); }} className="flex-1">Refund bill</Button>
+              )}
               <Button variant="secondary" onClick={() => { setDetail(null); setReceipt(null); }} className="flex-1">Close</Button>
             </div>
+            {isAdmin && detail && num(detail.credit_amount) > 0 ? <p className="text-xs text-amber">This is a credit bill. Settle the Customer Khata account first; credit refunds are not posted automatically.</p> : null}
             <p className="text-xs leading-relaxed text-slate-600">Historical prices and wholesale costs are stored with this bill. Editing a product later never changes these figures.</p>
           </div>
         )}
+      </Modal>
+
+      <Modal open={!!refundSale} onClose={() => setRefundSale(null)} title={`Refund bill #${refundSale?.bill_no || ""}`} footer={
+        <>
+          <Button variant="ghost" onClick={() => setRefundSale(null)}>Cancel</Button>
+          <Button type="submit" form="refund-form" variant="danger" loading={refundSaving}>Approve full refund</Button>
+        </>
+      }>
+        <form id="refund-form" onSubmit={processRefund} className="space-y-4">
+          {refundError && <ErrorBanner message={refundError} />}
+          <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-3.5 text-sm text-red-100">
+            <div className="flex justify-between"><span>Bill total</span><b>{money(refundSale?.total)}</b></div>
+            <p className="mt-1 text-xs leading-relaxed text-red-200/75">The original bill and its stock history stay in the audit trail. The sale is marked refunded and is excluded from net sales and gross profit. Only the owner can approve refunds.</p>
+          </div>
+          <Field label="Refund paid by">
+            <Select value={refundMethod} onChange={(e) => setRefundMethod(e.target.value)}>
+              <option value="cash">Cash</option><option value="easypaisa">Easypaisa</option><option value="jazzcash">JazzCash</option><option value="bank_transfer">Bank transfer</option>
+            </Select>
+          </Field>
+          <Toggle checked={refundRestock} onChange={setRefundRestock} label="Return items to sellable stock" hint="Leave off if the item is damaged, used or unsellable. Refunds never automatically restore stock." />
+          <Field label="Refund reason (required)"><Textarea value={refundReason} onChange={(e) => setRefundReason(e.target.value)} required placeholder="Explain why the bill is being refunded." /></Field>
+        </form>
       </Modal>
 
       <ReceiptModal receipt={receipt && !detail ? receipt : null} onClose={() => setReceipt(null)} />

@@ -468,7 +468,11 @@ grant select on all tables in schema public to authenticated;
 grant insert, update, delete on categories, brands to authenticated;
 
 -- View privileges.
-revoke all on all views in schema public from anon, authenticated;
+revoke all on product_catalog, product_catalog_admin, customer_balances, customer_accounts_view,
+  installments_view, customer_payment_history, vendor_balances, purchases_view, purchase_items_view,
+  purchase_returns_view, purchase_payments_view, vendor_payment_history, sales_view, cashier_sales,
+  cashier_sale_items, cashier_sale_payments, expenses_view, devices_admin_view, audit_logs_view
+  from anon, authenticated;
 grant select on product_catalog, product_catalog_admin, customer_balances, customer_accounts_view,
   installments_view, customer_payment_history, vendor_balances, purchases_view, purchase_items_view,
   purchase_returns_view, purchase_payments_view, vendor_payment_history, sales_view, cashier_sales,

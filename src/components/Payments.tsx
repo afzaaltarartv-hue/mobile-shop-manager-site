@@ -176,18 +176,19 @@ export function CollectPaymentModal({
   }, [open, target?.id, installment?.id]);
 
   if (!target) return null;
+  const account = target;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError("");
     const value = num(amount);
     if (value <= 0) return setError("Enter a payment greater than zero.");
-    if (value > num(target.balance) + 0.009) return setError(`Payment cannot exceed the outstanding balance of ${money(target.balance)}.`);
+    if (value > num(account.balance) + 0.009) return setError(`Payment cannot exceed the outstanding balance of ${money(account.balance)}.`);
     if (!online) return setError("You are offline. Reconnect before recording a payment.");
     setSaving(true);
     try {
       const { data, error: err } = await supabase().rpc("collect_customer_payment", {
-        p_account_id: target.id,
+        p_account_id: account.id,
         p_amount: value,
         p_method: method,
         p_reference: reference.trim() || null,
