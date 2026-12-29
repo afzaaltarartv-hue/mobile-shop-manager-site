@@ -1,15 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, CheckCircle2, Cloud, Database, KeyRound, LockKeyhole, RefreshCw, ShieldCheck, Store, UserRound, WifiOff } from "lucide-react";
 import { useAuth } from "../lib/auth";
-import { hasBuildConfig } from "../lib/supabase";
+import { defaultConfig, hasBuildConfig } from "../lib/supabase";
 import { errorMessage } from "../lib/format";
 import { Button, Card, Divider, ErrorBanner, Field, Input } from "../components/ui";
 
 export function SetupConfig() {
   const { configure, busy } = useAuth();
-  const [url, setUrl] = useState("");
-  const [anonKey, setAnonKey] = useState("");
-  const [adminMail, setAdminMail] = useState("owner@shop.local");
+  const preset = defaultConfig();
+  const [url, setUrl] = useState(preset?.url || "");
+  const [anonKey, setAnonKey] = useState(preset?.anonKey || "");
+  const [adminMail, setAdminMail] = useState(preset?.adminEmail || "owner@shop.local");
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
 

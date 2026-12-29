@@ -101,7 +101,7 @@ export default function Products() {
         const [cats, brs, vens] = await Promise.all([
           sb.from("categories").select("id,name,active").order("name"),
           sb.from("brands").select("id,name,active").order("name"),
-          sb.from("vendors").select("id,name,company,phone,address,opening_balance,balance,active").eq("active", true).order("name"),
+          sb.from("vendor_balances").select("id,name,company,phone,address,opening_balance,balance,active").eq("active", true).order("name"),
         ]);
         if (cats.error) throw cats.error;
         if (brs.error) throw brs.error;
@@ -123,13 +123,17 @@ export default function Products() {
   }, [tick, reload]);
 
   useEffect(() => {
-    if (!rows.length) return;
     const editId = params.get("edit");
     if (editId) {
+      if (!rows.length) return;
       const p = rows.find((r) => r.id === editId);
-      if (p) openEdit(p);
+      if (p) {
+        openEdit(p);
+        clearParams();
+      }
     } else if (params.get("new")) {
       openNew();
+      clearParams();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rows, params.get("edit"), params.get("new")]);

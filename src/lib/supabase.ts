@@ -10,18 +10,25 @@ const KEY = "msm.supabase.config.v1";
 let client: SupabaseClient | null = null;
 let clientSignature = "";
 
-function envConfig(): SupabaseConfig | null {
+// Built-in cloud connection for this shop. The publishable/anon key is designed to
+// ship in browser code; every table is protected by Row Level Security.
+const DEFAULT_CLOUD: SupabaseConfig = {
+  url: "https://qtenxkwiftqqotweijlb.supabase.co",
+  anonKey: "sb_publishable_GtHF-KktY2Mk4ol-FRqRTQ_JIIOrEkq",
+  adminEmail: "owner@shop.local",
+};
+
+function envConfig(): SupabaseConfig {
   const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
   const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
-  if (!url || !anonKey) return null;
   return {
-    url,
-    anonKey,
-    adminEmail: ((import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() || "owner@shop.local"),
+    url: url || DEFAULT_CLOUD.url,
+    anonKey: anonKey || DEFAULT_CLOUD.anonKey,
+    adminEmail: ((import.meta.env.VITE_ADMIN_EMAIL as string | undefined)?.trim() || DEFAULT_CLOUD.adminEmail),
   };
 }
 
-export function defaultConfig(): SupabaseConfig | null {
+export function defaultConfig(): SupabaseConfig {
   return envConfig();
 }
 
@@ -65,7 +72,7 @@ export function getConfig(): SupabaseConfig | null {
 
 export function clearConfig(): void {
   localStorage.removeItem(KEY);
-  localConfig = envConfig();
+  localConfig = null;
   client = null;
   clientSignature = "";
 }

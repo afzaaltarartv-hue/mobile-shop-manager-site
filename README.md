@@ -2,6 +2,15 @@
 
 A cloud-based retail management system for a mobile phones and electronics shop. It is a mobile-first React PWA backed by Supabase (PostgreSQL, Auth, Realtime and Row Level Security). Every approved device works from the same database.
 
+## Live app
+
+- **URL:** <https://mobile-shop-manager-sjv0--preview.freemilk.app>
+- **Cloud database:** Supabase project `mobile-shop-manager` (ref `qtenxkwiftqqotweijlb`, URL `https://qtenxkwiftqqotweijlb.supabase.co`), migrations `0001`–`0007` applied, Anonymous Sign-Ins enabled, email confirmation off for the internal owner account.
+- **First unlock:** choose **Administrator**, enter the initial setup code `tarar1234`, then immediately choose your own private code. The initial code stops working after that.
+- **Cashier devices:** tap **Continue as Cashier** on the shop phone, then approve the waiting device in **Employees & Devices** from the owner's device.
+- The publishable Supabase URL and key are built into `src/lib/supabase.ts` as defaults, so the deployed app connects with no setup screen. `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_ADMIN_EMAIL` still override them at build time.
+- The live shop is clean: no demo products, sales or customers — only the owner account and the editable category/brand suggestions.
+
 ## What is included
 
 - **POS** — fast product search, cart, exact money arithmetic, split payments (Cash, Easypaisa, JazzCash, Bank transfer), discounts with per-cashier limits, customer credit, installment schedules and atomic sale posting.
@@ -42,14 +51,16 @@ docs/                        Deployment, backup/restore, PWA and employee guides
 .github/workflows/ci.yml     Frontend build + PostgreSQL 16 migration and test run
 ```
 
-## First-time cloud setup
+## Cloud setup from scratch (new project)
+
+The live shop is already configured; follow these steps only if you move to a different Supabase project.
 
 1. Create a free Supabase project.
 2. In **Project Settings → API**, copy the Project URL and the **anon / publishable** key. Never put the `service_role` key in the frontend.
 3. In the Supabase SQL Editor, run every file in `supabase/migrations/` in order (`0001` through `0007`). With the Supabase CLI, `supabase link` then `supabase db push` applies them too.
-4. In **Authentication → Providers → Email**, disable email confirmation for the internal owner account during setup (see `docs/DEPLOYMENT.md` for details and the more secure manual-user option).
-5. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins** for cashier devices.
-6. Open the deployed app. On the first connection screen enter the Project URL, the anon/publishable key, and optionally the internal owner email (default `owner@shop.local`).
+4. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins** for cashier devices and turn **Confirm email** off for the internal owner account.
+5. Update the `DEFAULT_CLOUD` values in `src/lib/supabase.ts` (or set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL` at build time) and publish.
+6. On the first connection screen enter the Project URL, the anon/publishable key, and optionally the internal owner email (default `owner@shop.local`).
 7. First-run setup asks for the owner's name and the initial setup code **`tarar1234`**. The code is sent directly to Supabase Auth, stored only as a password hash, and the app immediately forces the owner to choose a new private code. The old setup code then stops working.
 
 The initial code is documented here for first installation only; it is not stored in the database or in frontend source. After the forced change, the owner changes the code from **Settings**. Recovery requires signing in to the shop's own Supabase dashboard (owner account only); see `docs/DEPLOYMENT.md`.
@@ -61,7 +72,7 @@ npm install
 npm run build       # TypeScript check + production build
 ```
 
-The database is tested in GitHub Actions on PostgreSQL 16: all migrations are applied, then `supabase/tests/shop_tests.sql` runs through products, sales, purchases, installments, vendor payables, historical reports, cash closing, device approval, cashier RLS restrictions and duplicate submission protection. See `docs/TESTING.md`.
+The database is tested in GitHub Actions on PostgreSQL 16: all migrations are applied, then `supabase/tests/shop_tests.sql` runs through products, sales, purchases, installments, vendor payables, historical reports, cash closing, device approval, cashier RLS restrictions and duplicate submission protection. See [docs/TESTING.md](docs/TESTING.md), which also records the live cloud verification and the defects found and fixed during it.
 
 ## Free-tier reality check
 

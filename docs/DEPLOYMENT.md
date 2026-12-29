@@ -1,5 +1,26 @@
 # Deployment Guide
 
+## Live deployment (already configured)
+
+A live cloud database and frontend have already been provisioned for this shop:
+
+| Item | Value |
+| --- | --- |
+| Live app (FreeMilk preview) | <https://mobile-shop-manager-sjv0--preview.freemilk.app> |
+| Supabase project | `mobile-shop-manager` (ref `qtenxkwiftqqotweijlb`) |
+| Supabase URL | `https://qtenxkwiftqqotweijlb.supabase.co` |
+| Publishable (browser) key | embedded as the built-in default in `src/lib/supabase.ts` |
+| Owner login | internal email `owner@shop.local` with the initial code `tarar1234` |
+| Cashier devices | Anonymous Sign-Ins enabled in Supabase Auth |
+| Migrations installed | `0001`–`0007` |
+| Test records | removed; only the owner account and the 12 suggested categories / 14 brands remain |
+
+Open the live app, enter the initial administrator code `tarar1234`, and the app forces the owner to choose a new private code before the dashboard opens.
+
+Keep the project's database password in a password manager (it is not stored in this repository). If you ever connect a new device, the app already knows the cloud URL and publishable key; the "Change cloud connection" screen is only needed when moving to a different Supabase project.
+
+The remaining sections describe the full setup from scratch (or for a new Supabase project after a migration of hosting).
+
 ## 1. Prerequisites
 
 - A free Supabase account and project (<https://supabase.com>).

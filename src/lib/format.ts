@@ -8,7 +8,9 @@ export function money(value: number | string | null | undefined, compact = false
     if (Math.abs(n) >= 100_000) return `Rs ${(n / 100_000).toFixed(2)} lac`;
     if (Math.abs(n) >= 1_000) return `Rs ${(n / 1_000).toFixed(1)}k`;
   }
-  return `Rs ${Math.round(n).toLocaleString("en-PK")}`;
+  const rounded = Math.round(n);
+  const hasPaisa = Math.abs(n - rounded) > 0.004;
+  return `Rs ${n.toLocaleString("en-PK", hasPaisa ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 })}`;
 }
 
 export function qty(value: number | string | null | undefined): string {
@@ -54,7 +56,7 @@ export function dateRangeFor(preset: string, today = karachiToday()): { from: st
   const [y, m] = today.split("-").map(Number);
   const dow = new Date(Date.UTC(y, m - 1, Number(today.slice(8, 10)))).getUTCDay(); // 0 Sunday
   const mondayOffset = dow === 0 ? -6 : 1 - dow;
-  const weekStart = addDays(today, mondayOffset - 7); // start of previous week for calculations
+  const weekStart = addDays(today, mondayOffset - 7); // Monday of the previous week
   const thisWeekStart = addDays(today, mondayOffset);
   switch (preset) {
     case "yesterday":
@@ -62,7 +64,7 @@ export function dateRangeFor(preset: string, today = karachiToday()): { from: st
     case "week":
       return { from: thisWeekStart, to: today, label: "This week" };
     case "last_week":
-      return { from: addDays(weekStart, 7), to: addDays(thisWeekStart, -1), label: "Previous week" };
+      return { from: weekStart, to: addDays(thisWeekStart, -1), label: "Previous week" };
     case "month":
       return { from: `${y}-${String(m).padStart(2, "0")}-01`, to: today, label: "This month" };
     case "last_month": {
