@@ -11,6 +11,14 @@ A cloud-based retail management system for a mobile phones and electronics shop.
 - The publishable Supabase URL and key are built into `src/lib/supabase.ts` as defaults, so the deployed app connects with no setup screen. `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_ADMIN_EMAIL` still override them at build time.
 - The live shop is clean: no demo products, sales or customers — only the owner account and the editable category/brand suggestions.
 
+## Electronics Shop POS (standalone, GitHub Pages)
+
+A second single-file POS lives in `public/pos/index.html` and is published by the same GitHub Pages build at:
+
+- **https://afzaaltarartv-hue.github.io/mobile-shop-manager-site/pos/** (also reachable as `/pos/index.html`)
+
+It is the compact English/Urdu "Al-Noor Electronics" POS. Its original Claude-hosted storage was replaced with the same Supabase cloud used by this app: migration `0008_pos_docs.sql` creates the `pos_docs` document table, intentionally open to the `anon` role (no login) so the page works in any browser with just the publishable key. Its records are kept separately from the shop manager's own tables.
+
 ## What is included
 
 - **POS** — fast product search, cart, exact money arithmetic, split payments (Cash, Easypaisa, JazzCash, Bank transfer), discounts with per-cashier limits, customer credit, installment schedules and atomic sale posting.
