@@ -94,6 +94,15 @@ def decode_js_string(s: str, i: int):
     raise ValueError("unterminated string")
 
 
+def tolerant_json_loads(text: str):
+    """json.loads that also accepts JS-style \\xHH escapes and raw control characters."""
+    try:
+        return json.loads(text, strict=False)
+    except Exception:
+        fixed = re.sub(r"\\x([0-9a-fA-F]{2})", r"\\u00\1", text)
+        return json.loads(fixed, strict=False)
+
+
 def add_artifact(sink: dict, art_id: str, code: str) -> None:
     if not code or len(code) < 50:
         return
@@ -135,9 +144,11 @@ def walk(obj, sink: dict) -> None:
             s = obj.strip()
             if s[:1] in "{[":
                 try:
-                    walk(json.loads(s, strict=False), sink)
-                except Exception:
-                    pass
+                    walk(tolerant_json_loads(s), sink)
+                except Exception as exc:
+                    if len(sink.setdefault("errors", [])) < 8:
+                        sink["errors"].append(f"string json failed len={len(s)}: {type(exc).__name__}: {str(exc)[:150]}")
+                    regex_artifacts(s, sink)
 
 
 def regex_artifacts(text: str, sink: dict) -> None:
@@ -226,7 +237,7 @@ def main() -> None:
 
     for block in blocks:
         try:
-            walk(json.loads(block, strict=False), sink)
+            walk(tolerant_json_loads(block), sink)
         except Exception as exc:
             errors.append(f"script json error: {type(exc).__name__}: {str(exc)[:200]}")
             count = 0
@@ -237,13 +248,14 @@ def main() -> None:
                     errors.append(f"chunk decode failed at {m.start()}: {inner}")
                     continue
                 try:
-                    walk(json.loads(chunk, strict=False), sink)
+                    walk(tolerant_json_loads(chunk), sink)
                 except Exception as inner:
                     if count < 3:
                         errors.append(f"chunk json failed len={len(chunk)}: {type(inner).__name__}: {str(inner)[:200]}")
                     regex_artifacts(chunk, sink)
                 count += 1
             regex_artifacts(block, sink)
+    errors.extend(sink.get("errors", []))
     if not sink["artifacts"]:
         regex_artifacts(html, sink)
 
