@@ -1,0 +1,9 @@
+page characters: 24486662 (chosen desktop-chrome)
+candidates:
+  desktop-chrome: len=24486662 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 initData=3 batchexecute=0 events=97 signin=3
+  googlebot: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 initData=0 batchexecute=0 events=0 signin=0
+  android-chrome: len=873503 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 initData=3 batchexecute=0 events=29 signin=3
+  python-default: len=24469769 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 initData=3 batchexecute=0 events=99 signin=3
+titles: []
+queries (0):
+artifacts (0):
