@@ -13,10 +13,9 @@ URL = "https://gemini.google.com/share/f6c00b9f4821788dd04791f7882e1018?skid=f4a
 OUT_DIR = "gemini-import"
 
 CANDIDATES = [
+    ("android-chrome", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"),
     ("desktop-chrome", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
     ("googlebot", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),
-    ("android-chrome", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"),
-    ("python-default", "Python-urllib/3.12"),
 ]
 
 
@@ -29,50 +28,141 @@ def fetch(url: str, ua: str) -> str:
             "Accept-Language": "en-GB,en;q=0.9,ur;q=0.8",
         },
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.urlopen(req, timeout=150) as resp:
         return resp.read().decode("utf-8", "replace")
 
 
 def markers(html: str) -> str:
     title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
-    title = title_match.group(1).strip()[:80] if title_match else ""
+    title = title_match.group(1).strip()[:60] if title_match else ""
     return (
         f"len={len(html)} title={title!r} codeArtifact={html.count('codeImmersiveArtifact')} "
-        f"sharedConv={html.count('sharedConversation')} initData={html.count('AF_initDataCallback')} "
-        f"batchexecute={html.count('batchexecute')} events={html.count('events')} signin={html.count('Sign in')}"
+        f"sharedConv={html.count('sharedConversation')} events={html.count('events')}"
     )
 
 
-def walk(obj, artifacts, queries, titles, seen):
+def decode_js_string(s: str, i: int):
+    """Decode a JS/JSON string literal starting at the opening quote s[i]."""
+    if s[i] != '"':
+        raise ValueError("not a string")
+    out = []
+    i += 1
+    while i < len(s):
+        c = s[i]
+        if c == '"':
+            return "".join(out), i + 1
+        if c == "\\":
+            if i + 1 >= len(s):
+                break
+            n = s[i + 1]
+            if n in '"\\/':
+                out.append(n)
+                i += 2
+            elif n == "n":
+                out.append("\n")
+                i += 2
+            elif n == "t":
+                out.append("\t")
+                i += 2
+            elif n == "r":
+                out.append("\r")
+                i += 2
+            elif n == "b":
+                out.append("\b")
+                i += 2
+            elif n == "f":
+                out.append("\f")
+                i += 2
+            elif n == "u" and i + 6 <= len(s):
+                cp = int(s[i + 2:i + 6], 16)
+                i += 6
+                if 0xD800 <= cp <= 0xDBFF and s[i:i + 2] == "\\u" and i + 6 <= len(s):
+                    lo = int(s[i + 2:i + 6], 16)
+                    if 0xDC00 <= lo <= 0xDFFF:
+                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00)
+                        i += 6
+                out.append(chr(cp))
+            elif n == "x" and i + 4 <= len(s):
+                out.append(chr(int(s[i + 2:i + 4], 16)))
+                i += 4
+            else:
+                out.append(n)
+                i += 2
+            continue
+        out.append(c)
+        i += 1
+    raise ValueError("unterminated string")
+
+
+def add_artifact(sink: dict, art_id: str, code: str) -> None:
+    if not code or len(code) < 50:
+        return
+    key = (art_id, len(code), code[:80], code[-40:])
+    if key in sink["keys"]:
+        return
+    sink["keys"].add(key)
+    sink["artifacts"].append({"id": art_id, "code": code})
+
+
+def add_query(sink: dict, text: str) -> None:
+    if text and text not in sink["queries"]:
+        sink["queries"].append(text)
+
+
+def walk(obj, sink: dict) -> None:
     if isinstance(obj, dict):
+        art = obj.get("codeImmersiveArtifact")
+        if isinstance(art, dict) and isinstance(art.get("code"), str):
+            art_id = str(obj.get("artifactId") or art.get("artifactId") or f"artifact-{len(sink['artifacts']) + 1}")
+            add_artifact(sink, art_id, art["code"])
         chip = obj.get("immersiveEntryChip")
         if isinstance(chip, dict) and chip.get("title"):
-            titles.append([str(chip.get("artifactId", "")), str(chip.get("title"))])
+            title = [str(chip.get("artifactId", "")), str(chip.get("title"))]
+            if title not in sink["titles"]:
+                sink["titles"].append(title)
         req = obj.get("request")
         if isinstance(req, dict):
             q = req.get("query")
             if isinstance(q, dict) and isinstance(q.get("text"), str):
-                queries.append(q["text"])
-        art = obj.get("codeImmersiveArtifact")
-        if isinstance(art, dict) and isinstance(art.get("code"), str):
-            art_id = str(obj.get("artifactId") or art.get("artifactId") or f"artifact-{len(artifacts) + 1}")
-            key = (art_id, art["code"])
-            if key not in seen:
-                seen.add(key)
-                artifacts.append({"id": art_id, "code": art["code"]})
+                add_query(sink, q["text"])
         for value in obj.values():
-            walk(value, artifacts, queries, titles, seen)
+            walk(value, sink)
     elif isinstance(obj, list):
         for value in obj:
-            walk(value, artifacts, queries, titles, seen)
+            walk(value, sink)
     elif isinstance(obj, str):
-        if "codeImmersiveArtifact" in obj or '"request"' in obj or "sharedConversation" in obj:
+        if "codeImmersiveArtifact" in obj or '"request"' in obj:
             s = obj.strip()
-            if s.startswith("{") or s.startswith("["):
+            if s[:1] in "{[":
                 try:
-                    walk(json.loads(s), artifacts, queries, titles, seen)
+                    walk(json.loads(s, strict=False), sink)
                 except Exception:
                     pass
+
+
+def regex_artifacts(text: str, sink: dict) -> None:
+    for m in re.finditer(r'"code"\s*:\s*"', text):
+        try:
+            value, _ = decode_js_string(text, m.end() - 1)
+        except Exception:
+            continue
+        head = value[:300]
+        if "<" not in head and not value.lstrip().startswith("```"):
+            continue
+        pre = text[max(0, m.start() - 4000):m.start()]
+        ids = re.findall(r'"artifactId"\s*:\s*"([^"]+)"', pre)
+        add_artifact(sink, ids[-1] if ids else "artifact-regex", value)
+    for m in re.finditer(r'"query"\s*:\s*\{', text):
+        chunk = text[m.end():m.end() + 2500]
+        tm = re.search(r'"text"\s*:\s*"', chunk)
+        if not tm:
+            continue
+        try:
+            q, _ = decode_js_string(chunk, tm.end() - 1)
+        except Exception:
+            continue
+        if len(q) < 2000:
+            add_query(sink, q)
 
 
 def strip_fences(code: str):
@@ -89,87 +179,71 @@ def strip_fences(code: str):
 
 def main() -> None:
     os.makedirs(OUT_DIR, exist_ok=True)
+    diag_lines = []
     best_name = ""
     best_html = ""
-    diag_lines = []
     for name, ua in CANDIDATES:
         try:
             candidate = fetch(URL, ua)
         except Exception as exc:
             diag_lines.append(f"{name}: fetch failed: {type(exc).__name__} {exc}")
-            print("candidate", name, "failed", exc)
             continue
-        print("candidate", name, markers(candidate))
         diag_lines.append(f"{name}: {markers(candidate)}")
-        html_probe = candidate
-        is_better = (
-            not best_html
-            or ("codeImmersiveArtifact" in candidate and "codeImmersiveArtifact" not in best_html)
-            or (("codeImmersiveArtifact" in candidate) == ("codeImmersiveArtifact" in best_html) and len(candidate) > len(best_html))
-        )
-        if is_better:
+        print("candidate", name, markers(candidate))
+        score = (candidate.count("codeImmersiveArtifact"), len(candidate))
+        best_score = (best_html.count("codeImmersiveArtifact"), len(best_html))
+        if not best_html or score > best_score:
             best_html = candidate
             best_name = name
-        del html_probe
 
     html = best_html
-    print("chosen page:", best_name, len(html), "characters")
+    sink = {"artifacts": [], "queries": [], "titles": [], "keys": set()}
+    errors = []
 
-    artifacts = []
-    queries = []
-    titles = []
-    seen = set()
-    decoder = json.JSONDecoder()
+    blocks = []
+    for m in re.finditer(r"<script\b[^>]*>", html):
+        start = m.end()
+        end = html.find("</script>", start)
+        if end == -1:
+            continue
+        block = html[start:end]
+        if "codeImmersiveArtifact" in block or "sharedConversation" in block:
+            blocks.append(block)
+    if not blocks:
+        blocks = [html]
+    print("candidate script blocks:", [len(b) for b in blocks])
 
-    parsed = False
-    for anchor in ('{"events"', '[{"data"', '{"data"'):
-        pos = html.find(anchor)
-        while pos != -1 and not parsed:
-            try:
-                obj, end = decoder.raw_decode(html, pos)
-                walk(obj, artifacts, queries, titles, seen)
-                parsed = True
-                print("parsed embedded JSON at", pos, "through", end)
-            except Exception as exc:
-                print("anchor", anchor, "at", pos, "failed:", type(exc).__name__)
-                pos = html.find(anchor, pos + 1)
-
-    if not artifacts:
-        raw = html
-        for _ in range(2):
-            candidates = [raw]
-            if "{" in raw:
-                candidates.append(raw[raw.find("{"):])
-            for candidate in candidates:
+    for block in blocks:
+        try:
+            walk(json.loads(block, strict=False), sink)
+        except Exception as exc:
+            errors.append(f"script json error: {type(exc).__name__}: {str(exc)[:200]}")
+            count = 0
+            for m in re.finditer(r'"chunk"\s*:\s*"', block):
                 try:
-                    walk(json.loads(candidate), artifacts, queries, titles, seen)
-                    break
-                except Exception:
-                    pass
-            raw = raw.replace("\\n", "\n").replace('\\"', '"')
+                    chunk, _ = decode_js_string(block, m.end() - 1)
+                except Exception as inner:
+                    errors.append(f"chunk decode failed at {m.start()}: {inner}")
+                    continue
+                try:
+                    walk(json.loads(chunk, strict=False), sink)
+                except Exception as inner:
+                    if count < 3:
+                        errors.append(f"chunk json failed len={len(chunk)}: {type(inner).__name__}: {str(inner)[:200]}")
+                    regex_artifacts(chunk, sink)
+                count += 1
+            regex_artifacts(block, sink)
+    if not sink["artifacts"]:
+        regex_artifacts(html, sink)
 
     lines = [f"page characters: {len(html)} (chosen {best_name})", "candidates:"] + ["  " + d for d in diag_lines]
-    if not artifacts:
-        first = html.find("codeImmersiveArtifact")
-        lines.append(f"first codeImmersiveArtifact at {first}")
-        if first >= 0:
-            lines.append("excerpt-before: " + repr(html[max(0, first - 400):first]))
-            lines.append("excerpt-after: " + repr(html[first:first + 900]))
-        count = 0
-        for m in re.finditer(r"<script\b[^>]*>", html):
-            start = m.end()
-            end = html.find("</script>", start)
-            block = html[start:end if end >= 0 else start + 500]
-            if "codeImmersiveArtifact" in block or "sharedConversation" in block:
-                lines.append(f"script at {m.start()} len={len(block)} head={block[:300]!r}")
-                count += 1
-                if count >= 4:
-                    break
-    lines += [f"titles: {titles}", f"queries ({len(queries)}):"]
-    for i, q in enumerate(queries, 1):
+    lines += [f"errors ({len(errors)}):"] + ["  " + e for e in errors[:10]]
+    lines += [f"titles: {sink['titles']}", f"queries ({len(sink['queries'])}):"]
+    for i, q in enumerate(sink["queries"], 1):
         lines.append(f"  {i}. {q[:400]}")
-    lines.append(f"artifacts ({len(artifacts)}):")
 
+    artifacts = sink["artifacts"]
+    lines.append(f"artifacts ({len(artifacts)}):")
     meta = []
     for i, art in enumerate(artifacts, 1):
         body, fenced = strip_fences(art["code"])
@@ -194,7 +268,7 @@ def main() -> None:
     with open(os.path.join(OUT_DIR, "summary.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     with open(os.path.join(OUT_DIR, "summary.json"), "w", encoding="utf-8") as f:
-        json.dump({"queries": queries, "titles": titles, "artifacts": meta}, f, ensure_ascii=False, indent=2)
+        json.dump({"queries": sink["queries"], "titles": sink["titles"], "artifacts": meta}, f, ensure_ascii=False, indent=2)
     print("\n".join(lines))
 
 
