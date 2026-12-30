@@ -12,7 +12,7 @@ A live cloud database and frontend have already been provisioned for this shop:
 | Publishable (browser) key | embedded as the built-in default in `src/lib/supabase.ts` |
 | Owner login | internal email `owner@shop.local` with the initial code `tarar1234` |
 | Cashier devices | Anonymous Sign-Ins enabled in Supabase Auth |
-| Migrations installed | `0001`–`0007` |
+| Migrations installed | `0001`–`0008` |
 | Test records | removed; only the owner account and the 12 suggested categories / 14 brands remain |
 
 Open the live app, enter the initial administrator code `tarar1234`, and the app forces the owner to choose a new private code before the dashboard opens.
@@ -42,8 +42,9 @@ The remaining sections describe the full setup from scratch (or for a new Supaba
    5. `0005_reports_people.sql`
    6. `0006_export_grants.sql`
    7. `0007_seed_reference_data.sql`
+   8. `0008_pos_docs.sql`
 
-   The last file seeds editable category and brand suggestions only. It contains no sales or demo financial records.
+   The last file seeds editable category and brand suggestions only, and `0008` creates the shared `pos_docs` store used by the standalone Electronics POS and Flex Printing Shop POS pages. No migration contains sales or demo financial records.
 4. Alternatively, with the Supabase CLI installed on a computer:
 
    ```bash
@@ -149,7 +150,7 @@ See [PWA_INSTALL.md](PWA_INSTALL.md). HTTPS is required. Cashier devices must be
 
 | Symptom | Cause and fix |
 | --- | --- |
-| "Database setup is not complete" | Migrations were not all run, or the URL/key points to another project. Run migrations `0001`–`0007`. |
+| "Database setup is not complete" | Migrations were not all run, or the URL/key points to another project. Run migrations `0001`–`0008`. |
 | "Email confirmation is enabled" during first setup | Disable email confirmation temporarily, or pre-create the owner user as auto-confirmed (Option B). |
 | Anonymous sign-in error | Enable Anonymous Sign-Ins in Supabase Auth settings. |
 | Cashier stuck on "Waiting for approval" | The owner must approve the device in **Employees & Devices** and assign an active cashier. |

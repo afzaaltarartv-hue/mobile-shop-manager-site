@@ -31,7 +31,7 @@ The repository includes `scripts/restore.mjs`, a Node 18+ script that restores a
 ### Steps
 
 1. Create a new Supabase project (for example if hosting changes or the old project is lost).
-2. Run migrations `0001`–`0007` in order on the new project, exactly as in [DEPLOYMENT.md](DEPLOYMENT.md). The seed migration's reference categories/brands are removed by the script before the backup rows are restored.
+2. Run migrations `0001`–`0008` in order on the new project, exactly as in [DEPLOYMENT.md](DEPLOYMENT.md). The seed migration's reference categories/brands are removed by the script before the backup rows are restored.
 3. On a computer with Node 18+:
 
    ```bash

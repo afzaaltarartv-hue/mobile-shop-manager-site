@@ -5,7 +5,7 @@ A cloud-based retail management system for a mobile phones and electronics shop.
 ## Live app
 
 - **URL:** <https://mobile-shop-manager-sjv0--preview.freemilk.app>
-- **Cloud database:** Supabase project `mobile-shop-manager` (ref `qtenxkwiftqqotweijlb`, URL `https://qtenxkwiftqqotweijlb.supabase.co`), migrations `0001`–`0007` applied, Anonymous Sign-Ins enabled, email confirmation off for the internal owner account.
+- **Cloud database:** Supabase project `mobile-shop-manager` (ref `qtenxkwiftqqotweijlb`, URL `https://qtenxkwiftqqotweijlb.supabase.co`), migrations `0001`–`0008` applied, Anonymous Sign-Ins enabled, email confirmation off for the internal owner account.
 - **First unlock:** choose **Administrator**, enter the initial setup code `tarar1234`, then immediately choose your own private code. The initial code stops working after that.
 - **Cashier devices:** tap **Continue as Cashier** on the shop phone, then approve the waiting device in **Employees & Devices** from the owner's device.
 - The publishable Supabase URL and key are built into `src/lib/supabase.ts` as defaults, so the deployed app connects with no setup screen. `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_ADMIN_EMAIL` still override them at build time.
@@ -18,6 +18,14 @@ A second single-file POS lives in `public/pos/index.html` and is published by th
 - **https://afzaaltarartv-hue.github.io/mobile-shop-manager-site/pos/** (also reachable as `/pos/index.html`)
 
 It is the compact English/Urdu "Al-Noor Electronics" POS. Its original Claude-hosted storage was replaced with the same Supabase cloud used by this app: migration `0008_pos_docs.sql` creates the `pos_docs` document table, intentionally open to the `anon` role (no login) so the page works in any browser with just the publishable key. Its records are kept separately from the shop manager's own tables.
+
+## Flex Printing Shop POS (standalone, GitHub Pages)
+
+The Urdu "Flex Printing Shop POS & Stock" app (v20.26) lives in `public/flex/index.html` and is published by the same GitHub Pages build at:
+
+- **https://afzaaltarartv-hue.github.io/mobile-shop-manager-site/flex/** (also reachable as `/flex/index.html`)
+
+It keeps the whole shop (stock, bills, customers, vendors, cash/bank, expenses and reports) in one JSON document and syncs it through the same Supabase cloud: collection `flex_docs`, document `state` in `pos_docs`, with the same publishable key and no login. Every device that opens the page loads the shared cloud copy, follows further changes in real time and keeps a local copy for offline use. Admin and Manager PINs are salted hashes stored in the shared state, so the same PINs work on every device.
 
 ## What is included
 
@@ -65,7 +73,7 @@ The live shop is already configured; follow these steps only if you move to a di
 
 1. Create a free Supabase project.
 2. In **Project Settings → API**, copy the Project URL and the **anon / publishable** key. Never put the `service_role` key in the frontend.
-3. In the Supabase SQL Editor, run every file in `supabase/migrations/` in order (`0001` through `0007`). With the Supabase CLI, `supabase link` then `supabase db push` applies them too.
+3. In the Supabase SQL Editor, run every file in `supabase/migrations/` in order (`0001` through `0008`). With the Supabase CLI, `supabase link` then `supabase db push` applies them too.
 4. In **Authentication → Sign In / Providers**, enable **Anonymous Sign-Ins** for cashier devices and turn **Confirm email** off for the internal owner account.
 5. Update the `DEFAULT_CLOUD` values in `src/lib/supabase.ts` (or set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_ADMIN_EMAIL` at build time) and publish.
 6. On the first connection screen enter the Project URL, the anon/publishable key, and optionally the internal owner email (default `owner@shop.local`).

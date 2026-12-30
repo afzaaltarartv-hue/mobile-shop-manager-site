@@ -16,7 +16,7 @@ Workflow: `.github/workflows/ci.yml`. It runs on every push to `main` and on pul
 
 - Starts a clean PostgreSQL 16 service container.
 - Creates the Supabase `auth` stubs (`auth.users`, `auth.uid()`) and the `anon`, `authenticated`, `service_role` roles with `supabase/tests/00_auth_stub.sql`.
-- Applies every migration in `supabase/migrations/` in numeric order (`0001`–`0007`).
+- Applies every migration in `supabase/migrations/` in numeric order (`0001`–`0008`).
 - Runs `supabase/tests/shop_tests.sql`, which fails the job on the first failed assertion (`tests.ok(...)`).
 
 What `shop_tests.sql` proves:

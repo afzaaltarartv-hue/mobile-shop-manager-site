@@ -10,7 +10,7 @@
  *   BACKUP_FILE=./shop-manager-backup.json \
  *   node scripts/restore.mjs
  *
- * Prerequisites: run all migrations 0001-0007 on the new project first.
+ * Prerequisites: run all migrations 0001-0008 on the new project first.
  * The service_role key bypasses RLS and must never be shared or committed.
  */
 import { readFile } from "node:fs/promises";
