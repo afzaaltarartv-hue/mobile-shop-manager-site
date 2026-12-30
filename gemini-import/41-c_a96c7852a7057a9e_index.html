@@ -1,0 +1,189 @@
+<!-- ... existing code ... -->
+  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v19.4 · لاگ ان و ہیڈر درست)</title>
+  <meta name="theme-color" content="#0f766e" />
+<!-- ... existing code ... -->
+      .kpi-tile::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: 0;
+        top: 14%;
+        bottom: 14%;
+        width: 3.5px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: 0.75;
+      }
+      .kpi-val {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .field {
+<!-- ... existing code ... -->
+    <!-- Sticky RTL Header -->
+    <header class="no-print sticky top-0 z-30 px-2.5 sm:px-3 pt-2.5">
+      <div class="relative overflow-hidden max-w-7xl mx-auto px-2.5 sm:px-3.5 py-2.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] flex flex-wrap items-center justify-between gap-2">
+        <span class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-emerald-500 to-indigo-600"></span>
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-teal-900 text-white flex items-center justify-center shrink-0 shadow-md">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 id="shopNameHeader" class="text-xs sm:text-base font-extrabold text-slate-900 truncate">فلیکس پرنٹنگ شاپ</h1>
+              <span id="roleBadge" class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-bold shrink-0 whitespace-nowrap">ایڈمن</span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-teal-800/80 font-semibold truncate num">v19.4 · لاگ ان درست</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+          <button type="button" id="btnHeaderLogin" class="hdr-btn bg-teal-700 hover:bg-teal-800 text-white border border-teal-800">ایڈمن لاگ ان</button>
+          <button type="button" id="btnQuickBackup" class="hdr-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">بیک اپ</button>
+          <button type="button" id="btnOpenSettings" class="hdr-btn border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">سیٹنگز</button>
+          <button type="button" id="btnLogout" class="hdr-btn bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">لاگ آؤٹ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="max-w-7xl w-full mx-auto flex-1 flex gap-5 px-3 sm:px-3.5 pt-4">
+<!-- ... existing code ... -->
+        <!-- 1. DASHBOARD -->
+        <section id="panel-dashboard" class="app-panel space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card kpi-tile p-3.5 sm:p-4 text-emerald-600 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">موجودہ کیش</p>
+              <p id="kpiCash" class="kpi-val text-base sm:text-xl font-extrabold text-emerald-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-indigo-600 min-w-0">
+              <p id="kpiBankLabel" class="text-xs text-slate-500 font-semibold truncate">بینک بیلنس</p>
+              <p id="kpiBank" class="kpi-val text-base sm:text-xl font-extrabold text-indigo-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-amber-500 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">کسٹمر بقایا</p>
+              <p id="kpiReceivables" class="kpi-val text-base sm:text-xl font-extrabold text-amber-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-teal-600 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">اسٹاک مالیت</p>
+              <p id="kpiStockValue" class="kpi-val text-base sm:text-xl font-extrabold text-teal-800 num mt-1">Rs. 0</p>
+            </div>
+          </div>
+<!-- ... existing code ... -->
+  <!-- Inline Action Modal (replaces prompt/confirm) -->
+  <div id="actionModal" class="no-print fixed inset-0 z-[65] hidden bg-slate-950/60 p-3 flex items-center justify-center overflow-y-auto">
+<!-- ... existing code ... -->
+  <!-- Quick Role Switch / Login Modal -->
+  <div id="loginModal" class="no-print fixed inset-0 z-[75] hidden bg-slate-950/65 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">ایڈمن / مینیجر لاگ ان</h3>
+          <p class="text-[11px] text-slate-500">رول تبدیل کرنے یا لاگ ان کے لیے تفصیل درج کریں</p>
+        </div>
+        <button type="button" id="closeLoginModal" class="text-slate-500 hover:text-slate-900 font-bold text-lg">✕</button>
+      </div>
+      <form id="modalLoginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">یوزر نام (admin / manager)</label>
+          <input id="modalLoginUser" type="text" placeholder="admin یا manager" class="field num" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">پاس ورڈ / PIN</label>
+          <input id="modalLoginPin" type="password" inputmode="numeric" placeholder="••••" class="field num" required />
+        </div>
+        <p id="modalLoginErr" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="btn-primary w-full text-sm">لاگ ان / رول تبدیل کریں</button>
+      </form>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="modalDemoAdminBtn" class="btn-touch text-xs bg-slate-900 text-white">ایڈمن (1234)</button>
+        <button type="button" id="modalDemoManagerBtn" class="btn-touch text-xs bg-teal-50 text-teal-900 border border-teal-200">مینیجر (5678)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[80] hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+  (() => {
+    const STORAGE_KEY = 'flex_pos_tailwind_v19_stable';
+    const LEGACY_KEYS = ['flex_pos_tailwind_v14_clean', 'flex_pos_tailwind_v18_stable'];
+    const ROLE_KEY = 'flex_pos_v19_role';
+// ... existing code ...
+      function loadState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (const k of LEGACY_KEYS) {
+              const oldRaw = localStorage.getItem(k);
+              if (oldRaw) { raw = oldRaw; break; }
+            }
+          }
+          if (!raw) return defaultState();
+// ... existing code ...
+      function syncAuthUI() {
+        const gate = byId('loginGate');
+        const shell = byId('appShell');
+        const roleBadge = byId('roleBadge');
+        const loginBtn = byId('btnHeaderLogin');
+        if (!sessionRole) {
+          gate.classList.remove('hidden');
+          shell.classList.add('hidden');
+          return;
+        }
+        gate.classList.add('hidden');
+        shell.classList.remove('hidden');
+        if (roleBadge) {
+          roleBadge.textContent = isAdmin() ? 'ایڈمن' : 'مینیجر';
+          roleBadge.className = 'inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 whitespace-nowrap ' +
+            (isAdmin() ? 'bg-slate-900 text-white' : 'bg-teal-100 text-teal-900');
+        }
+        if (loginBtn) {
+          loginBtn.textContent = isAdmin() ? 'رول تبدیل' : 'ایڈمن لاگ ان';
+        }
+        byId('bankDepositCard').classList.toggle('hidden', !isAdmin());
+        renderAll();
+      }
+// ... existing code ...
+    byId('demoAdminBtn').addEventListener('click', () => { byId('loginUser').value = 'admin'; byId('loginPin').value = '1234'; byId('loginForm').requestSubmit(); });
+    byId('demoManagerBtn').addEventListener('click', () => { byId('loginUser').value = 'manager'; byId('loginPin').value = '5678'; byId('loginForm').requestSubmit(); });
+
+    function openLoginModal() {
+      byId('modalLoginUser').value = isAdmin() ? 'manager' : 'admin';
+      byId('modalLoginPin').value = '';
+      byId('modalLoginErr').classList.add('hidden');
+      byId('loginModal').classList.remove('hidden');
+    }
+    byId('btnHeaderLogin').addEventListener('click', openLoginModal);
+    byId('closeLoginModal').addEventListener('click', () => byId('loginModal').classList.add('hidden'));
+    byId('modalLoginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = byId('modalLoginUser').value.trim().toLowerCase();
+      const p = byId('modalLoginPin').value.trim();
+      const acc = USERS[u];
+      if (!acc || acc.pin !== p) {
+        byId('modalLoginErr').textContent = 'غلط یوزر نام یا PIN (admin/1234 یا manager/5678)';
+        byId('modalLoginErr').classList.remove('hidden');
+        return;
+      }
+      sessionRole = acc.role;
+      try { sessionStorage.setItem(ROLE_KEY, sessionRole); } catch {}
+      byId('loginModal').classList.add('hidden');
+      syncAuthUI();
+      toast(`${acc.label} لاگ ان فعال ہو گیا`);
+    });
+    byId('modalDemoAdminBtn').addEventListener('click', () => { byId('modalLoginUser').value = 'admin'; byId('modalLoginPin').value = '1234'; byId('modalLoginForm').requestSubmit(); });
+    byId('modalDemoManagerBtn').addEventListener('click', () => { byId('modalLoginUser').value = 'manager'; byId('modalLoginPin').value = '5678'; byId('modalLoginForm').requestSubmit(); });
+
+    byId('btnLogout').addEventListener('click', () => {
+      sessionRole = null;
+      try { sessionStorage.removeItem(ROLE_KEY); } catch {}
+      byId('loginModal').classList.add('hidden');
+      byId('loginUser').value = 'admin';
+      byId('loginPin').value = '';
+      byId('loginErr').classList.add('hidden');
+      syncAuthUI();
+    });
+// ... existing code ...

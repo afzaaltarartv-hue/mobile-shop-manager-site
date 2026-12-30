@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>فلیکس پرنٹنگ شاپ — موبائل POS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #f3f6f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Noto Nastaliq Urdu', 'Inter', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--ink);
+      line-height: 1.9;
+      overflow-x: hidden;
+      padding-bottom: calc(82px + var(--safe-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 24px;
+      }
+    }
+
+    .num-font {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 1.1rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .touch-btn {
+      min-height: 46px;
+      border-radius: 0.9rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.22);
+    }
+
+    .nav-btn.active,
+    .sidebar-btn.active {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 0.85rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+    .field-input:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .bottom-nav {
+      padding-bottom: calc(8px + var(--safe-bottom));
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding-bottom: 0 !important;
+        line-height: 1.45;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #invoiceModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      #invoiceCard {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 py-2.5" style="padding-top: calc(10px + var(--safe-top));">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">فلیکس پرنٹنگ شاپ</h1>
+          <p class="text-[11px] text-slate-500 truncate">موبائل POS و Sq.Ft اسٹاک</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="switchTab('pos')" class="btn-primary touch-btn px-3.5 text-xs sm:text-sm">
+          + نیا بل
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Shell -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex gap-5 px-3.5 sm:px-4 py-4">
+
+    <!-- Desktop Sidebar -->
+    <aside class="no-print hidden lg:block w-60 shrink-0">
+      <div class="card p-3 space-y-1.5 sticky top-20">
+        <button data-tab="dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-right">
+          <span>📊</span><span>ڈیش بورڈ</span>
+        </button>
+        <button data-tab="pos" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>🧾</span><span>نیا بل / POS</span>
+        </button>
+        <button data-tab="stock" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>📦</span><span>اسٹاک و رولز</span>
+        </button>
+        <button data-tab="ledger" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>👥</span><span>کھاتہ و آرڈرز</span>
+        </button>
+        <button data-tab="more" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>⚙️</span><span>مزید / بیک اپ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="flex-1 min-w-0 space-y-4">
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-view space-y-4">
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('pos')" class="btn-primary touch-btn flex items-center justify-center gap-2 text-sm sm:text-base">
+            <span>🧾</span><span>نیا بل بنائیں</span>
+          </button>
+          <button onclick="switchTab('stock')" class="touch-btn bg-white border border-teal-700 text-teal-800 flex items-center justify-center gap-2 text-sm sm:text-base hover:bg-teal-50">
+            <span>📦</span><span>اسٹاک ایڈ کریں</span>
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+          <div class="card p-4 border-r-4 border-r-teal-600">
+            <p class="text-xs text-slate-500">آج کی سیل</p>
+            <p id="kpiTodaySales" class="text-lg sm:text-xl font-bold text-slate-900 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-amber-500">
+            <p class="text-xs text-slate-500">کل بقایا رقم</p>
+            <p id="kpiPending" class="text-lg sm:text-xl font-bold text-amber-700 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-blue-600">
+            <p class="text-xs text-slate-500">کل دستیاب اسٹاک</p>
+            <p id="kpiStock" class="text-lg sm:text-xl font-bold text-slate-900 num-font mt-1">0 sq.ft</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-rose-500">
+            <p class="text-xs text-slate-500">کم اسٹاک الرٹس</p>
+            <p id="kpiLowCount" class="text-lg sm:text-xl font-bold text-rose-700 num-font mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">کم اسٹاک الرٹس</h2>
+            <button onclick="switchTab('stock')" class="text-xs text-teal-700 font-bold">اسٹاک دیکھیں ←</button>
+          </div>
+          <div id="dashLowStockList" class="space-y-2"></div>
+        </div>
+
+        <!-- Recent Orders Cards -->
+        <div class="card p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">حالیہ آرڈرز</h2>
+            <button onclick="switchTab('ledger')" class="text-xs text-teal-700 font-bold">تمام آرڈرز ←</button>
+          </div>
+          <div id="dashRecentOrders" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- 2. POS / BILLING -->
+      <section id="tab-pos" class="tab-view hidden space-y-4">
+        <div class="card p-4 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="font-bold text-slate-900 text-base">کسٹمر و آرڈر تفصیل</h2>
+            <span class="text-xs text-slate-500">موجودہ کسٹمر یا نیا درج کریں</span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">موجودہ کسٹمر منتخب کریں (اختیاری)</label>
+            <select id="existingCustomerSelect" onchange="onSelectCustomer()" class="field-input text-sm">
+              <option value="">-- نیا کسٹمر لکھیں --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">کسٹمر کا نام *</label>
+              <input id="posCustomerName" type="text" placeholder="مثلاً: بلال ٹریڈرز" class="field-input" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">فون نمبر</label>
+              <input id="posCustomerPhone" type="tel" inputmode="tel" placeholder="0300-1234567" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">پرنٹ / ڈیزائن اسٹیٹس</label>
+              <select id="posStatus" class="field-input">
+                <option value="Pending">Pending (زیرِ التواء)</option>
+                <option value="Printing">Printing (پرنٹنگ جاری)</option>
+                <option value="Ready">Ready (تیار)</option>
+                <option value="Delivered">Delivered (ڈیلیور)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Line Item Card -->
+        <div class="card p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">آئٹم شامل کریں (Sq. Ft.)</h3>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs">
+              <button type="button" id="unitFtBtn" onclick="setPosUnit('ft')" class="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white font-bold">فٹ (ft)</button>
+              <button type="button" id="unitInBtn" onclick="setPosUnit('in')" class="px-3.5 py-1.5 rounded-lg text-slate-700 font-bold">انچ (in ÷ 144)</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">آئٹم / رول منتخب کریں</label>
+            <select id="posMaterial" onchange="onPosMaterialChange()" class="field-input"></select>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label id="posWidthLbl" class="block text-xs font-bold text-slate-700 mb-1">چوڑائی (ft)</label>
+              <input id="posWidth" type="number" step="0.01" min="0" inputmode="decimal" oninput="calcPosPreview()" placeholder="12" class="field-input num-font" />
+            </div>
+            <div>
+              <label id="posHeightLbl" class="block text-xs font-bold text-slate-700 mb-1">لمبائی (ft)</label>
+              <input id="posHeight" type="number" step="0.01" min="0" inputmode="decimal" oninput="calcPosPreview()" placeholder="5" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">کاپیاں / Qty</label>
+              <input id="posQty" type="number" min="1" value="1" inputmode="numeric" oninput="calcPosPreview()" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ریٹ / Sq.Ft</label>
+              <input id="posRate" type="number" min="0" step="1" inputmode="numeric" oninput="calcPosPreview()" class="field-input num-font" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">فنشنگ (پکٹ/آئی لیٹ/اسٹینڈ)</label>
+              <input id="posFinishing" type="number" min="0" step="1" value="0" inputmode="numeric" oninput="calcPosPreview()" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">نوٹ (آئٹم)</label>
+              <input id="posItemNote" type="text" placeholder="مثلاً: 4 سائیڈ پاکٹ" class="field-input" />
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-teal-50/80 border border-teal-200 p-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div>رقبہ: <strong id="posPreviewSqft" class="num-font text-teal-900">0.00 sq.ft</strong></div>
+            <div>اسٹاک: <strong id="posPreviewStock" class="num-font text-slate-900">0.00 sq.ft</strong></div>
+            <div>رقم: <strong id="posPreviewTotal" class="num-font text-teal-900">Rs. 0</strong></div>
+          </div>
+
+          <button type="button" onclick="addPosItem()" class="touch-btn w-full bg-slate-900 text-white text-sm">
+            + بل میں آئٹم شامل کریں
+          </button>
+        </div>
+
+        <!-- Added Items List -->
+        <div class="card p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">بل کے آئٹمز</h3>
+          <div id="posItemsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Totals & Checkout -->
+        <div class="card p-4 space-y-3.5">
+          <div class="flex justify-between text-sm">
+            <span class="text-slate-600">کل سکوائر فٹ:</span>
+            <span id="posSumSqft" class="font-bold num-font">0.00 sq.ft</span>
+          </div>
+          <div class="flex justify-between text-base font-bold border-t border-slate-100 pt-2">
+            <span>سب ٹوٹل / کل بل:</span>
+            <span id="posSumTotal" class="num-font text-teal-800">Rs. 0</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ایڈوانس / وصول شدہ (Rs.)</label>
+              <input id="posAdvance" type="number" min="0" value="0" inputmode="numeric" oninput="updatePosTotals()" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">آرڈر نوٹس</label>
+              <input id="posOrderNote" type="text" placeholder="ڈیزائن / ڈیلیوری ہدایت" class="field-input" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="text-sm font-bold text-amber-900">بقایا رقم (Balance Due):</span>
+            <span id="posSumBalance" class="text-lg font-bold num-font text-amber-800">Rs. 0</span>
+          </div>
+
+          <button onclick="submitOrder()" class="btn-primary touch-btn w-full text-sm sm:text-base">
+            بل محفوظ کریں اور اسٹاک کم کریں
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. STOCK & ROLLS -->
+      <section id="tab-stock" class="tab-view hidden space-y-4">
+        <!-- Add Stock Form -->
+        <div class="card p-4 space-y-3.5">
+          <h2 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">اسٹاک میں مال ایڈ کریں (Sq. Ft.)</h2>
+          <form onsubmit="handleAddStock(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">آئٹم / کیٹیگری</label>
+              <select id="stockMatSelect" class="field-input"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">اندراج کا طریقہ</label>
+              <select id="stockMode" onchange="toggleStockInputs()" class="field-input">
+                <option value="roll">(الف) رول سائز: چوڑائی × لمبائی × تعداد</option>
+                <option value="direct">(ب) براہِ راست کل سکوائر فٹ</option>
+              </select>
+            </div>
+
+            <div id="stockRollInputs" class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">چوڑائی (ft)</label>
+                <input id="rollW" type="number" step="0.01" min="0" inputmode="decimal" placeholder="10" class="field-input num-font" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">لمبائی (ft)</label>
+                <input id="rollL" type="number" step="0.01" min="0" inputmode="decimal" placeholder="164" class="field-input num-font" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رولز</label>
+                <input id="rollQty" type="number" min="1" value="1" inputmode="numeric" class="field-input num-font" />
+              </div>
+            </div>
+
+            <div id="stockDirectInput" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">کل سکوائر فٹ (sq. ft.)</label>
+              <input id="directSqft" type="number" step="0.01" min="0" inputmode="decimal" placeholder="1640" class="field-input num-font" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ریفرنس / نوٹ</label>
+              <input id="stockNote" type="text" placeholder="مثلاً: نیا رول لاہور سے" class="field-input" />
+            </div>
+
+            <button type="submit" class="btn-primary touch-btn w-full text-sm">+ اسٹاک ایڈ کریں</button>
+          </form>
+        </div>
+
+        <!-- Stock Adjustment / Wastage -->
+        <div class="card p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">اسٹاک ایڈجسٹمنٹ / ویسٹیج لاگ</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="adjMatSelect" class="field-input"></select>
+            <input id="adjSqft" type="number" step="0.01" inputmode="decimal" placeholder="مثلاً -25 یا +50" class="field-input num-font" />
+            <input id="adjReason" type="text" placeholder="وجہ (کٹنگ ویسٹیج / شمار)" class="field-input" />
+          </div>
+          <button onclick="handleAdjustStock()" class="touch-btn w-full bg-amber-600 text-white text-sm">ایڈجسٹمنٹ محفوظ کریں</button>
+        </div>
+
+        <!-- Add New Material -->
+        <div class="card p-4 space-y-3">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">نیا آئٹم / کیٹیگری شامل کریں</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="newMatName" type="text" placeholder="مثلاً: میش فلیکس" class="field-input" />
+            <input id="newMatRate" type="number" inputmode="numeric" placeholder="ریٹ / Sq.Ft" class="field-input num-font" />
+            <input id="newMatMin" type="number" inputmode="numeric" value="250" placeholder="کم اسٹاک حد" class="field-input num-font" />
+          </div>
+          <button onclick="handleAddMaterial()" class="touch-btn w-full border border-teal-700 text-teal-800 bg-teal-50 text-sm">نیا آئٹم محفوظ کریں</button>
+        </div>
+
+        <!-- Materials Cards -->
+        <div class="space-y-2.5">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base px-1">موجودہ اسٹاک کارڈز</h3>
+          <div id="stockCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Stock Transaction History -->
+        <div class="card p-4 space-y-2.5">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">اسٹاک ٹرانزیکشن ہسٹری</h3>
+          <div id="stockHistoryList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 4. LEDGER & ORDERS -->
+      <section id="tab-ledger" class="tab-view hidden space-y-4">
+        <!-- Customer Balances -->
+        <div class="card p-4 space-y-3">
+          <h2 class="font-bold text-slate-900 text-base">کسٹمر کھاتہ (بقایا جات)</h2>
+          <div id="customerLedgerList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Orders Search & Filter -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="orderSearchInput" type="search" oninput="renderOrdersList()" placeholder="بل نمبر یا کسٹمر نام تلاش کریں..." class="field-input" />
+            <select id="orderFilterSelect" onchange="renderOrdersList()" class="field-input sm:w-48">
+              <option value="ALL">تمام اسٹیٹس</option>
+              <option value="Pending">Pending</option>
+              <option value="Printing">Printing</option>
+              <option value="Ready">Ready</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div id="ordersCardsList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- 5. MORE / BACKUP -->
+      <section id="tab-more" class="tab-view hidden space-y-4">
+        <div class="card p-4 space-y-3">
+          <h2 class="font-bold text-slate-900 text-base">بیک اپ، ری اسٹور اور ڈیمو ڈیٹا</h2>
+          <p class="text-xs text-slate-600">تمام ڈیٹا آپ کے فون یا براؤزر کے LocalStorage میں محفوظ ہے۔ محفوظ بیک اپ کے لیے JSON فائل ڈاؤن لوڈ کریں۔</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="exportJsonBackup()" class="btn-primary touch-btn text-sm">بیک اپ ڈاؤن لوڈ (JSON)</button>
+            <label class="touch-btn border border-slate-300 bg-white text-slate-800 flex items-center justify-center text-sm cursor-pointer">
+              بیک اپ ری اسٹور کریں
+              <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+            </label>
+          </div>
+          <button onclick="loadDemoData()" class="touch-btn w-full border border-amber-500 text-amber-800 bg-amber-50 text-sm">
+            ڈیمو ڈیٹا لوڈ / ری سیٹ کریں
+          </button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Fixed Bottom Navigation (Mobile) -->
+  <nav class="no-print bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-2 pt-1.5">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button data-tab="dashboard" class="nav-btn active flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+        <span class="text-base leading-none">📊</span>
+        <span class="mt-1">ڈیش بورڈ</span>
+      </button>
+      <button data-tab="pos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-slate-600">
+        <span class="text-base leading-none">🧾</span>
+        <span class="mt-1">بلنگ</span>
+      </button>
+      <button data-tab="stock" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-slate-600">
+        <span class="text-base leading-none">📦</span>
+        <span class="mt-1">اسٹاک</span>
+      </button>
+      <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-slate-600">
+        <span class="text-base leading-none">👥</span>
+        <span class="mt-1">کھاتہ</span>
+      </button>
+      <button data-tab="more" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-slate-600">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="mt-1">مزید</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Receive Payment Modal -->
+  <div id="payModal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <h3 class="font-bold text-slate-900 text-base">وصولی درج کریں (Receive Payment)</h3>
+      <p id="payModalMeta" class="text-xs text-slate-600"></p>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">وصول شدہ رقم (Rs.)</label>
+        <input id="payAmount" type="number" min="1" inputmode="numeric" class="field-input num-font" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">نوٹ</label>
+        <input id="payNote" type="text" placeholder="کیش / جاز کیش / بینک" class="field-input" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closePayModal()" class="touch-btn border border-slate-300 text-slate-700 text-sm">منسوخ</button>
+        <button onclick="savePayment()" class="btn-primary touch-btn text-sm">محفوظ کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Modal -->
+  <div id="invoiceModal" class="fixed inset-0 z-50 bg-slate-900/65 hidden items-center justify-center p-3 overflow-y-auto">
+    <div id="invoiceCard" class="bg-white w-full max-w-xl rounded-2xl p-5 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">فلیکس پرنٹنگ شاپ</h2>
+          <p class="text-xs text-slate-500">ڈیجیٹل بینر و فلیکس انوائس</p>
+        </div>
+        <div class="text-left text-xs num-font">
+          <div id="invId" class="font-bold text-slate-900"></div>
+          <div id="invDate" class="text-slate-500"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 text-xs sm:text-sm flex flex-wrap justify-between gap-2">
+        <div><span class="text-slate-500">کسٹمر:</span> <strong id="invCustomer"></strong></div>
+        <div><span class="text-slate-500">فون:</span> <strong id="invPhone" class="num-font"></strong></div>
+      </div>
+
+      <div id="invItems" class="space-y-2 text-xs sm:text-sm"></div>
+
+      <div class="border-t border-slate-200 pt-3 space-y-1 text-sm">
+        <div class="flex justify-between"><span>کل Sq.Ft:</span><span id="invSqft" class="num-font font-bold"></span></div>
+        <div class="flex justify-between font-bold text-base"><span>کل بل:</span><span id="invTotal" class="num-font text-teal-800"></span></div>
+        <div class="flex justify-between text-emerald-700"><span>وصول شدہ:</span><span id="invPaid" class="num-font"></span></div>
+        <div class="flex justify-between text-amber-700 font-bold"><span>بقایا:</span><span id="invBalance" class="num-font"></span></div>
+      </div>
+
+      <p id="invNote" class="text-xs text-slate-500"></p>
+
+      <div class="no-print grid grid-cols-3 gap-2 pt-2">
+        <button onclick="closeInvoiceModal()" class="touch-btn border border-slate-300 text-xs sm:text-sm">بند</button>
+        <button onclick="shareInvoiceWhatsApp()" class="touch-btn bg-emerald-600 text-white text-xs sm:text-sm">WhatsApp</button>
+        <button onclick="window.print()" class="btn-primary touch-btn text-xs sm:text-sm">پرنٹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-24 lg:bottom-6 inset-x-4 sm:inset-x-auto sm:left-6 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-xs sm:text-sm shadow-2xl text-center"></div>
+
+  <script>
+    const DB_KEY = 'flex_mobile_pos_v1';
+    let posUnit = 'ft';
+    let draftItems = [];
+    let payingOrderId = null;
+    let activeInvoiceOrder = null;
+
+    const DEMO_DB = {
+      materials: [
+        { id: 'm1', name: 'چائنا فلیکس (China Flex)', rate: 65, stockSqft: 2250, minStock: 500 },
+        { id: 'm2', name: 'اسٹار فلیکس (Star Flex)', rate: 95, stockSqft: 1120, minStock: 400 },
+        { id: 'm3', name: 'ونائل اسٹیکر (Vinyl)', rate: 125, stockSqft: 210, minStock: 300 },
+        { id: 'm4', name: 'پی وی سی شیٹ (PVC)', rate: 165, stockSqft: 140, minStock: 200 },
+        { id: 'm5', name: 'بیک لٹ فلیکس (Backlit)', rate: 145, stockSqft: 640, minStock: 250 }
+      ],
+      stockLogs: [
+        { id: 's1', date: new Date().toISOString(), materialId: 'm1', materialName: 'چائنا فلیکس (China Flex)', type: 'ADD', sqft: 2250, note: 'ابتدائی رول اسٹاک' },
+        { id: 's2', date: new Date().toISOString(), materialId: 'm2', materialName: 'اسٹار فلیکس (Star Flex)', type: 'ADD', sqft: 1120, note: 'ابتدائی رول اسٹاک' }
+      ],
+      orders: [
+        {
+          id: 'INV-201',
+          date: new Date().toISOString(),
+          customerName: 'الفتح ٹریڈرز',
+          customerPhone: '0300-4455667',
+          status: 'Printing',
+          note: 'پکٹ اور آئی لیٹ',
+          items: [
+            { materialId: 'm1', materialName: 'چائنا فلیکس (China Flex)', size: '12ft × 5ft × 1', sqft: 60, rate: 65, finishing: 400, total: 4300 }
+          ],
+          totalSqft: 60,
+          totalAmount: 4300,
+          paidAmount: 2000
+        },
+        {
+          id: 'INV-202',
+          date: new Date().toISOString(),
+          customerName: 'مدینہ میڈیکل اسٹور',
+          customerPhone: '0321-8899001',
+          status: 'Ready',
+          note: 'سائن بورڈ',
+          items: [
+            { materialId: 'm2', materialName: 'اسٹار فلیکس (Star Flex)', size: '10ft × 3ft × 1', sqft: 30, rate: 95, finishing: 250, total: 3100 }
+          ],
+          totalSqft: 30,
+          totalAmount: 3100,
+          paidAmount: 3100
+        }
+      ],
+      payments: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          localStorage.setItem(DB_KEY, JSON.stringify(DEMO_DB));
+          return structuredClone(DEMO_DB);
+        }
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(DEMO_DB);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(DB_KEY, JSON.stringify(state));
+    }
+
+    function fmtRs(n) {
+      return 'Rs. ' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    function fmtSqft(n) {
+      return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' sq.ft';
+    }
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `no-print fixed bottom-24 lg:bottom-6 inset-x-4 sm:inset-x-auto sm:left-6 z-50 max-w-sm rounded-xl text-white px-4 py-3 text-xs sm:text-sm shadow-2xl text-center ${isErr ? 'bg-rose-600' : 'bg-slate-900'}`;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.sidebar-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    document.querySelectorAll('.nav-btn, .sidebar-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // --- POS ---
+    function setPosUnit(unit) {
+      posUnit = unit;
+      document.getElementById('unitFtBtn').className = unit === 'ft'
+        ? 'px-3.5 py-1.5 rounded-lg bg-teal-700 text-white font-bold'
+        : 'px-3.5 py-1.5 rounded-lg text-slate-700 font-bold';
+      document.getElementById('unitInBtn').className = unit === 'in'
+        ? 'px-3.5 py-1.5 rounded-lg bg-teal-700 text-white font-bold'
+        : 'px-3.5 py-1.5 rounded-lg text-slate-700 font-bold';
+      document.getElementById('posWidthLbl').textContent = unit === 'ft' ? 'چوڑائی (ft)' : 'چوڑائی (in)';
+      document.getElementById('posHeightLbl').textContent = unit === 'ft' ? 'لمبائی (ft)' : 'لمبائی (in)';
+      calcPosPreview();
+    }
+
+    function populateSelects() {
+      const matOpts = state.materials.map(m =>
+        `<option value="${m.id}">${m.name} (${Number(m.stockSqft).toFixed(0)} sq.ft)</option>`
+      ).join('');
+      for (const id of ['posMaterial', 'stockMatSelect', 'adjMatSelect']) {
+        const el = document.getElementById(id);
+        const prev = el.value;
+        el.innerHTML = matOpts;
+        if (prev) el.value = prev;
+      }
+
+      const custMap = new Map();
+      state.orders.forEach(o => custMap.set(o.customerName, o.customerPhone || ''));
+      const custSel = document.getElementById('existingCustomerSelect');
+      custSel.innerHTML = '<option value="">-- نیا کسٹمر لکھیں --</option>' +
+        Array.from(custMap.entries()).map(([name, phone]) =>
+          `<option value="${name}" data-phone="${phone}">${name} ${phone ? '(' + phone + ')' : ''}</option>`
+        ).join('');
+    }
+
+    function onSelectCustomer() {
+      const sel = document.getElementById('existingCustomerSelect');
+      const opt = sel.selectedOptions[0];
+      if (sel.value) {
+        document.getElementById('posCustomerName').value = sel.value;
+        document.getElementById('posCustomerPhone').value = opt?.dataset?.phone || '';
+      }
+    }
+
+    function onPosMaterialChange() {
+      const mat = state.materials.find(m => m.id === document.getElementById('posMaterial').value);
+      if (mat) document.getElementById('posRate').value = mat.rate;
+      calcPosPreview();
+    }
+
+    function calcPosPreview() {
+      const mat = state.materials.find(m => m.id === document.getElementById('posMaterial').value);
+      const w = parseFloat(document.getElementById('posWidth').value) || 0;
+      const h = parseFloat(document.getElementById('posHeight').value) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById('posQty').value) || 1);
+      const rate = parseFloat(document.getElementById('posRate').value) || 0;
+      const fin = parseFloat(document.getElementById('posFinishing').value) || 0;
+
+      const area = posUnit === 'ft' ? (w * h) : ((w * h) / 144);
+      const sqft = area * qty;
+      const total = (sqft * rate) + fin;
+
+      document.getElementById('posPreviewSqft').textContent = sqft.toFixed(2) + ' sq.ft';
+      document.getElementById('posPreviewStock').textContent = mat ? Number(mat.stockSqft).toFixed(1) + ' sq.ft' : '0.0 sq.ft';
+      document.getElementById('posPreviewTotal').textContent = fmtRs(total);
+    }
+
+    function addPosItem() {
+      const mat = state.materials.find(m => m.id === document.getElementById('posMaterial').value);
+      const w = parseFloat(document.getElementById('posWidth').value) || 0;
+      const h = parseFloat(document.getElementById('posHeight').value) || 0;
+      const qty = Math.max(1, parseInt(document.getElementById('posQty').value) || 1);
+      const rate = parseFloat(document.getElementById('posRate').value) || 0;
+      const finishing = parseFloat(document.getElementById('posFinishing').value) || 0;
+      const note = document.getElementById('posItemNote').value.trim();
+
+      if (!mat || w <= 0 || h <= 0) return toast('براہ کرم چوڑائی اور لمبائی درست درج کریں', true);
+
+      const area = posUnit === 'ft' ? (w * h) : ((w * h) / 144);
+      const sqft = Number((area * qty).toFixed(2));
+      const total = Math.round((sqft * rate) + finishing);
+      const unitLbl = posUnit === 'ft' ? 'ft' : 'in';
+
+      draftItems.push({
+        materialId: mat.id,
+        materialName: mat.name,
+        size: `${w}${unitLbl} × ${h}${unitLbl} × ${qty}`,
+        sqft,
+        rate,
+        finishing,
+        total,
+        note
+      });
+
+      document.getElementById('posWidth').value = '';
+      document.getElementById('posHeight').value = '';
+      document.getElementById('posQty').value = '1';
+      document.getElementById('posFinishing').value = '0';
+      document.getElementById('posItemNote').value = '';
+      calcPosPreview();
+      renderDraftItems();
+    }
+
+    function removeDraftItem(idx) {
+      draftItems.splice(idx, 1);
+      renderDraftItems();
+    }
+
+    function renderDraftItems() {
+      const box = document.getElementById('posItemsList');
+      if (!draftItems.length) {
+        box.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">ابھی کوئی آئٹم شامل نہیں ہے</p>';
+      } else {
+        box.innerHTML = draftItems.map((it, i) => `
+          <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-slate-900 truncate">${it.materialName}</p>
+              <p class="text-xs text-slate-500 num-font">${it.size} • ${it.sqft.toFixed(2)} sq.ft × ${it.rate} + ${it.finishing}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-bold text-sm num-font text-teal-800">${fmtRs(it.total)}</span>
+              <button onclick="removeDraftItem(${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      updatePosTotals();
+    }
+
+    function updatePosTotals() {
+      const sqft = draftItems.reduce((s, i) => s + i.sqft, 0);
+      const total = draftItems.reduce((s, i) => s + i.total, 0);
+      const adv = parseFloat(document.getElementById('posAdvance').value) || 0;
+      const bal = Math.max(0, total - adv);
+
+      document.getElementById('posSumSqft').textContent = fmtSqft(sqft);
+      document.getElementById('posSumTotal').textContent = fmtRs(total);
+      document.getElementById('posSumBalance').textContent = fmtRs(bal);
+    }
+
+    function submitOrder() {
+      const customerName = document.getElementById('posCustomerName').value.trim();
+      const customerPhone = document.getElementById('posCustomerPhone').value.trim();
+      const status = document.getElementById('posStatus').value;
+      const note = document.getElementById('posOrderNote').value.trim();
+      const advance = parseFloat(document.getElementById('posAdvance').value) || 0;
+
+      if (!customerName) return toast('کسٹمر کا نام درج کریں', true);
+      if (!draftItems.length) return toast('کم از کم ایک آئٹم شامل کریں', true);
+
+      // Stock check with clear warning
+      const neededMap = {};
+      draftItems.forEach(it => {
+        neededMap[it.materialId] = (neededMap[it.materialId] || 0) + it.sqft;
+      });
+      for (const [mId, reqSqft] of Object.entries(neededMap)) {
+        const mat = state.materials.find(m => m.id === mId);
+        if (!mat || mat.stockSqft < reqSqft) {
+          toast(`وارننگ: ${mat?.name || 'آئٹم'} کا اسٹاک ناکافی ہے (${reqSqft.toFixed(1)} sq.ft درکار)، منفی اسٹاک میں درج کیا جا رہا ہے`, true);
+        }
+      }
+
+      const id = 'INV-' + (201 + state.orders.length + Math.floor(Math.random() * 90));
+      const totalSqft = draftItems.reduce((s, i) => s + i.sqft, 0);
+      const totalAmount = draftItems.reduce((s, i) => s + i.total, 0);
+
+      for (const [mId, reqSqft] of Object.entries(neededMap)) {
+        const mat = state.materials.find(m => m.id === mId);
+        if (mat) {
+          mat.stockSqft = Number((mat.stockSqft - reqSqft).toFixed(2));
+          state.stockLogs.unshift({
+            id: 's_' + Date.now() + '_' + mId,
+            date: new Date().toISOString(),
+            materialId: mat.id,
+            materialName: mat.name,
+            type: 'SALE',
+            sqft: -reqSqft,
+            note: `بل ${id} (${customerName})`
+          });
+        }
+      }
+
+      const order = {
+        id,
+        date: new Date().toISOString(),
+        customerName,
+        customerPhone,
+        status,
+        note,
+        items: structuredClone(draftItems),
+        totalSqft,
+        totalAmount,
+        paidAmount: Math.min(advance, totalAmount)
+      };
+
+      state.orders.unshift(order);
+      saveState();
+
+      draftItems = [];
+      document.getElementById('posCustomerName').value = '';
+      document.getElementById('posCustomerPhone').value = '';
+      document.getElementById('posAdvance').value = '0';
+      document.getElementById('posOrderNote').value = '';
+      renderDraftItems();
+      renderAll();
+      toast(`بل ${id} محفوظ ہو گیا`);
+      openInvoice(id);
+    }
+
+    // --- STOCK ---
+    function toggleStockInputs() {
+      const mode = document.getElementById('stockMode').value;
+      document.getElementById('stockRollInputs').classList.toggle('hidden', mode !== 'roll');
+      document.getElementById('stockDirectInput').classList.toggle('hidden', mode !== 'direct');
+    }
+
+    function handleAddStock(e) {
+      e.preventDefault();
+      const mat = state.materials.find(m => m.id === document.getElementById('stockMatSelect').value);
+      if (!mat) return;
+
+      const mode = document.getElementById('stockMode').value;
+      let added = 0;
+      if (mode === 'roll') {
+        const w = parseFloat(document.getElementById('rollW').value) || 0;
+        const l = parseFloat(document.getElementById('rollL').value) || 0;
+        const q = Math.max(1, parseInt(document.getElementById('rollQty').value) || 1);
+        added = w * l * q;
+      } else {
+        added = parseFloat(document.getElementById('directSqft').value) || 0;
+      }
+      if (added <= 0) return toast('درست sq.ft مقدار درج کریں', true);
+
+      const note = document.getElementById('stockNote').value.trim() || 'نیا اسٹاک ایڈ';
+      mat.stockSqft = Number((mat.stockSqft + added).toFixed(2));
+      state.stockLogs.unshift({
+        id: 's_' + Date.now(),
+        date: new Date().toISOString(),
+        materialId: mat.id,
+        materialName: mat.name,
+        type: 'ADD',
+        sqft: added,
+        note
+      });
+
+      saveState();
+      document.getElementById('rollW').value = '';
+      document.getElementById('rollL').value = '';
+      document.getElementById('directSqft').value = '';
+      document.getElementById('stockNote').value = '';
+      renderAll();
+      toast(`${added.toFixed(1)} sq.ft اسٹاک شامل ہو گیا`);
+    }
+
+    function handleAdjustStock() {
+      const mat = state.materials.find(m => m.id === document.getElementById('adjMatSelect').value);
+      const delta = parseFloat(document.getElementById('adjSqft').value) || 0;
+      const reason = document.getElementById('adjReason').value.trim() || 'ایڈجسٹمنٹ / ویسٹیج';
+      if (!mat || delta === 0) return toast('آئٹم اور تبدیلی (مثلاً -20 یا +20) درج کریں', true);
+
+      mat.stockSqft = Number((mat.stockSqft + delta).toFixed(2));
+      state.stockLogs.unshift({
+        id: 's_' + Date.now(),
+        date: new Date().toISOString(),
+        materialId: mat.id,
+        materialName: mat.name,
+        type: 'ADJUSTMENT',
+        sqft: delta,
+        note: reason
+      });
+
+      saveState();
+      document.getElementById('adjSqft').value = '';
+      document.getElementById('adjReason').value = '';
+      renderAll();
+      toast('اسٹاک ایڈجسٹمنٹ محفوظ ہو گئی');
+    }
+
+    function handleAddMaterial() {
+      const name = document.getElementById('newMatName').value.trim();
+      const rate = parseFloat(document.getElementById('newMatRate').value) || 0;
+      const minStock = parseFloat(document.getElementById('newMatMin').value) || 200;
+      if (!name || rate <= 0) return toast('آئٹم کا نام اور ریٹ درج کریں', true);
+
+      state.materials.push({
+        id: 'm_' + Date.now(),
+        name,
+        rate,
+        stockSqft: 0,
+        minStock
+      });
+      saveState();
+      document.getElementById('newMatName').value = '';
+      document.getElementById('newMatRate').value = '';
+      renderAll();
+      toast('نیا آئٹم شامل ہو گیا');
+    }
+
+    // --- PAYMENTS & ORDERS ---
+    function openPayModal(orderId) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      const bal = Math.max(0, ord.totalAmount - ord.paidAmount);
+      payingOrderId = orderId;
+      document.getElementById('payModalMeta').textContent = `${ord.id} • ${ord.customerName} • بقایا: ${fmtRs(bal)}`;
+      document.getElementById('payAmount').value = bal;
+      document.getElementById('payNote').value = '';
+      document.getElementById('payModal').classList.remove('hidden');
+      document.getElementById('payModal').classList.add('flex');
+    }
+
+    function closePayModal() {
+      payingOrderId = null;
+      document.getElementById('payModal').classList.add('hidden');
+      document.getElementById('payModal').classList.remove('flex');
+    }
+
+    function savePayment() {
+      const ord = state.orders.find(o => o.id === payingOrderId);
+      const amt = parseFloat(document.getElementById('payAmount').value) || 0;
+      const note = document.getElementById('payNote').value.trim() || 'وصولی';
+      if (!ord || amt <= 0) return toast('درست رقم درج کریں', true);
+
+      const applied = Math.min(amt, Math.max(0, ord.totalAmount - ord.paidAmount));
+      ord.paidAmount += applied;
+      state.payments.unshift({
+        id: 'p_' + Date.now(),
+        date: new Date().toISOString(),
+        orderId: ord.id,
+        customerName: ord.customerName,
+        amount: applied,
+        note
+      });
+      saveState();
+      closePayModal();
+      renderAll();
+      toast(`${fmtRs(applied)} وصولی درج ہو گئی`);
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (ord) {
+        ord.status = status;
+        saveState();
+        toast('اسٹیٹس اپ ڈیٹ ہو گیا');
+      }
+    }
+
+    // --- INVOICE & WHATSAPP ---
+    function openInvoice(orderId) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      activeInvoiceOrder = ord;
+      document.getElementById('invId').textContent = ord.id;
+      document.getElementById('invDate').textContent = new Date(ord.date).toLocaleDateString('en-GB');
+      document.getElementById('invCustomer').textContent = ord.customerName;
+      document.getElementById('invPhone').textContent = ord.customerPhone || '-';
+      document.getElementById('invItems').innerHTML = ord.items.map(it => `
+        <div class="flex justify-between gap-2 border-b border-slate-100 pb-1.5">
+          <div>
+            <div class="font-bold">${it.materialName}</div>
+            <div class="text-xs text-slate-500 num-font">${it.size} • ${it.sqft.toFixed(2)} sq.ft × ${it.rate} + ${it.finishing}</div>
+          </div>
+          <div class="font-bold num-font">${fmtRs(it.total)}</div>
+        </div>
+      `).join('');
+      document.getElementById('invSqft').textContent = fmtSqft(ord.totalSqft);
+      document.getElementById('invTotal').textContent = fmtRs(ord.totalAmount);
+      document.getElementById('invPaid').textContent = fmtRs(ord.paidAmount);
+      document.getElementById('invBalance').textContent = fmtRs(Math.max(0, ord.totalAmount - ord.paidAmount));
+      document.getElementById('invNote').textContent = ord.note ? `نوٹ: ${ord.note}` : '';
+      document.getElementById('invoiceModal').classList.remove('hidden');
+      document.getElementById('invoiceModal').classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoiceModal').classList.add('hidden');
+      document.getElementById('invoiceModal').classList.remove('flex');
+    }
+
+    function shareInvoiceWhatsApp() {
+      const ord = activeInvoiceOrder;
+      if (!ord) return;
+      const bal = Math.max(0, ord.totalAmount - ord.paidAmount);
+      const lines = [
+        `*فلیکس پرنٹنگ شاپ — بل ${ord.id}*`,
+        `کسٹمر: ${ord.customerName}`,
+        ...ord.items.map(i => `• ${i.materialName} (${i.size}) = ${fmtRs(i.total)}`),
+        `کل Sq.Ft: ${ord.totalSqft.toFixed(2)}`,
+        `کل بل: ${fmtRs(ord.totalAmount)}`,
+        `وصول شدہ: ${fmtRs(ord.paidAmount)}`,
+        `بقایا: ${fmtRs(bal)}`
+      ];
+      const text = encodeURIComponent(lines.join('\n'));
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    // --- RENDERERS ---
+    function renderDashboard() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todaySales = state.orders
+        .filter(o => (o.date || '').slice(0, 10) === todayStr)
+        .reduce((s, o) => s + o.totalAmount, 0);
+      const totalPending = state.orders.reduce((s, o) => s + Math.max(0, o.totalAmount - o.paidAmount), 0);
+      const totalStock = state.materials.reduce((s, m) => s + m.stockSqft, 0);
+      const lowMats = state.materials.filter(m => m.stockSqft <= m.minStock);
+
+      document.getElementById('kpiTodaySales').textContent = fmtRs(todaySales);
+      document.getElementById('kpiPending').textContent = fmtRs(totalPending);
+      document.getElementById('kpiStock').textContent = fmtSqft(totalStock);
+      document.getElementById('kpiLowCount').textContent = lowMats.length;
+
+      document.getElementById('dashLowStockList').innerHTML = lowMats.length
+        ? lowMats.map(m => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm">
+            <span class="font-bold text-rose-900">${m.name}</span>
+            <span class="num-font font-bold text-rose-700">${m.stockSqft.toFixed(1)} sq.ft</span>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-emerald-700">تمام رولز کا اسٹاک مناسب ہے</p>';
+
+      document.getElementById('dashRecentOrders').innerHTML = state.orders.slice(0, 4).map(o => {
+        const bal = Math.max(0, o.totalAmount - o.paidAmount);
+        return `
+          <div onclick="openInvoice('${o.id}')" class="cursor-pointer rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${o.customerName} <span class="text-xs text-slate-500 num-font">${o.id}</span></p>
+              <p class="text-xs text-slate-500">${o.status} • ${o.totalSqft.toFixed(1)} sq.ft</p>
+            </div>
+            <div class="text-left">
+              <p class="font-bold text-sm num-font">${fmtRs(o.totalAmount)}</p>
+              <p class="text-xs num-font ${bal > 0 ? 'text-amber-700 font-bold' : 'text-emerald-700'}">${bal > 0 ? 'بقایا ' + fmtRs(bal) : 'مکمل'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStock() {
+      document.getElementById('stockCardsContainer').innerHTML = state.materials.map(m => {
+        const isLow = m.stockSqft <= m.minStock;
+        return `
+          <div class="card p-4 flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900 text-sm">${m.name}</p>
+              <p class="text-xs text-slate-500 num-font">ریٹ: ${fmtRs(m.rate)}/sq.ft • حد: ${m.minStock}</p>
+            </div>
+            <div class="text-left">
+              <p class="font-bold text-base num-font ${isLow ? 'text-rose-700' : 'text-teal-800'}">${Number(m.stockSqft).toFixed(1)} sq.ft</p>
+              <span class="inline-block text-[11px] px-2 py-0.5 rounded-full font-bold ${isLow ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                ${isLow ? 'کم اسٹاک' : 'دستیاب'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('stockHistoryList').innerHTML = state.stockLogs.slice(0, 15).map(l => `
+        <div class="rounded-xl border border-slate-100 p-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+          <div>
+            <p class="font-bold text-slate-900">${l.materialName} <span class="text-xs px-2 py-0.5 rounded bg-slate-100">${l.type}</span></p>
+            <p class="text-xs text-slate-500">${l.note} • <span class="num-font">${new Date(l.date).toLocaleDateString('en-GB')}</span></p>
+          </div>
+          <span class="font-bold num-font ${l.sqft >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${l.sqft > 0 ? '+' : ''}${Number(l.sqft).toFixed(1)}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderCustomerLedger() {
+      const map = new Map();
+      for (const o of state.orders) {
+        const key = o.customerName.trim();
+        if (!map.has(key)) map.set(key, { name: key, phone: o.customerPhone || '-', total: 0, paid: 0 });
+        const c = map.get(key);
+        c.total += o.totalAmount;
+        c.paid += o.paidAmount;
+      }
+      document.getElementById('customerLedgerList').innerHTML = Array.from(map.values()).map(c => {
+        const bal = Math.max(0, c.total - c.paid);
+        return `
+          <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sm text-slate-900">${c.name}</p>
+              <p class="text-xs text-slate-500 num-font">${c.phone} • کل: ${fmtRs(c.total)}</p>
+            </div>
+            <div class="text-left">
+              <p class="font-bold text-sm num-font ${bal > 0 ? 'text-amber-700' : 'text-emerald-700'}">بقایا: ${fmtRs(bal)}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOrdersList() {
+      const q = (document.getElementById('orderSearchInput')?.value || '').toLowerCase();
+      const filter = document.getElementById('orderFilterSelect')?.value || 'ALL';
+      const list = state.orders.filter(o => {
+        const matchQ = o.id.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q);
+        const matchF = filter === 'ALL' || o.status === filter;
+        return matchQ && matchF;
+      });
+
+      document.getElementById('ordersCardsList').innerHTML = list.length
+        ? list.map(o => {
+          const bal = Math.max(0, o.totalAmount - o.paidAmount);
+          return `
+            <div class="rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="font-bold text-sm text-slate-900">${o.customerName} <span class="text-xs text-slate-500 num-font">${o.id}</span></p>
+                  <p class="text-xs text-slate-500 num-font">${o.totalSqft.toFixed(1)} sq.ft • کل: ${fmtRs(o.totalAmount)}</p>
+                </div>
+                <select onchange="updateOrderStatus('${o.id}', this.value)" class="rounded-lg border border-slate-300 px-2 py-1 text-xs bg-white">
+                  ${['Pending', 'Printing', 'Ready', 'Delivered'].map(st =>
+                    `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+                  ).join('')}
+                </select>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+                <span class="font-bold num-font ${bal > 0 ? 'text-amber-700' : 'text-emerald-700'}">${bal > 0 ? 'بقایا: ' + fmtRs(bal) : 'مکمل ادا'}</span>
+                <div class="flex gap-1.5">
+                  <button onclick="openInvoice('${o.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold">انوائس</button>
+                  ${bal > 0 ? `<button onclick="openPayModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white font-bold">وصولی</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-xs text-slate-400 text-center py-4">کوئی آرڈر نہیں ملا</p>';
+    }
+
+    // --- BACKUP ---
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flex-mobile-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('بیک اپ ڈاؤن لوڈ ہو گیا');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.materials) && Array.isArray(parsed.orders)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            toast('بیک اپ ری اسٹور ہو گیا');
+          } else {
+            toast('غلط بیک اپ فائل', true);
+          }
+        } catch {
+          toast('فائل پڑھنے میں خرابی', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadDemoData() {
+      state = structuredClone(DEMO_DB);
+      saveState();
+      renderAll();
+      toast('ڈیمو ڈیٹا ری سیٹ ہو گیا');
+    }
+
+    function renderAll() {
+      populateSelects();
+      renderDashboard();
+      renderStock();
+      renderCustomerLedger();
+      renderOrdersList();
+      renderDraftItems();
+      onPosMaterialChange();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v19.1 · مستحکم)</title>
+  <meta name="theme-color" content="#0f766e" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: radial-gradient(circle at top right, rgba(13, 148, 136, 0.08), transparent 42%), var(--bg-app);
+      color: var(--ink);
+      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .num {
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 1.3rem;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 26px -12px rgba(15, 23, 42, 0.12);
+    }
+    .kpi-tile {
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-tile::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 14%;
+      bottom: 14%;
+      width: 3.5px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.75;
+    }
+    .sec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(15, 118, 110, 0.09);
+      color: #0f766e;
+      border: 1px solid rgba(15, 118, 110, 0.16);
+    }
+    .field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.62rem 0.88rem;
+      border-radius: 0.95rem;
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .field:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.13);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%);
+      color: #ffffff;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 1rem;
+      min-height: 46px;
+      padding: 0.65rem 1.05rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 22px rgba(13, 148, 136, 0.28);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 14px 26px rgba(13, 148, 136, 0.34);
+      filter: brightness(1.03);
+    }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-touch {
+      min-height: 44px;
+      padding: 0.55rem 0.95rem;
+      border-radius: 1rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn-touch:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+    .btn-touch:active { transform: scale(0.97); }
+    .nav-tab {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab:active { transform: scale(0.96); }
+    .nav-tab.active {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff !important;
+      border-color: rgba(15, 118, 110, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+    .sidebar-tab {
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .sidebar-tab.active {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%);
+      color: #ffffff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 18px rgba(15, 118, 110, 0.28);
+    }
+    .subtab {
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .subtab.active {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(13, 148, 136, 0.25);
+    }
+    button[data-open-inv],
+    button[data-wa-ledger],
+    button[data-collect-cust],
+    button[data-edit-cust],
+    button[data-edit-mat],
+    button[data-pay-vendor] {
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    button[data-open-inv]:active,
+    button[data-wa-ledger]:active,
+    button[data-collect-cust]:active,
+    button[data-edit-cust]:active,
+    button[data-edit-mat]:active,
+    button[data-pay-vendor]:active { transform: scale(0.96); }
+    .bottom-safe { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom, 0px)); }
+    .bottom-nav { padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0.42rem 0.65rem;
+      border-radius: 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .hdr-btn {
+        min-height: 42px;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.78rem;
+      }
+    }
+    .hdr-btn:hover { transform: translateY(-1px); }
+    .hdr-btn:active { transform: scale(0.96); }
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      #invoiceModal { display: flex !important; position: static !important; background: #fff !important; padding: 0 !important; }
+      #invoiceSheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Non-blocking Global Error Banner (tucked below sticky header) -->
+  <div id="globalErr" class="no-print hidden fixed top-20 sm:top-[4.75rem] inset-x-3 z-[85] max-w-2xl mx-auto rounded-xl bg-rose-600 text-white px-4 py-2.5 text-xs font-bold shadow-lg flex items-center justify-between gap-3">
+    <span id="globalErrText">کوئی تکنیکی خرابی پیش آئی</span>
+    <button type="button" id="closeGlobalErr" class="px-2 py-0.5 rounded bg-white/20 hover:bg-white/30 whitespace-nowrap shrink-0">بند</button>
+  </div>
+
+  <!-- LOGIN GATE -->
+  <div id="loginGate" class="fixed inset-0 z-[70] bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card w-full max-w-md p-6 space-y-5 my-auto">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-teal-600 to-teal-900 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+        </div>
+        <h1 class="text-lg font-extrabold text-slate-900">فلیکس پرنٹنگ شاپ</h1>
+        <p class="text-xs text-slate-500">موبائل POS و اسٹاک <span class="num font-bold text-teal-700">v19.2 · ہیڈر درست</span></p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+<!-- ... existing ... -->
+    <!-- Header -->
+    <header class="no-print sticky top-0 z-30 px-2.5 sm:px-3 pt-2.5">
+      <div class="relative overflow-hidden max-w-7xl mx-auto px-2.5 sm:px-3.5 py-2.5 rounded-2xl bg-white/92 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.22)] flex items-center justify-between gap-2">
+        <span class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-emerald-500 to-indigo-600"></span>
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-teal-600 to-teal-900 text-white flex items-center justify-center shrink-0 shadow-md ring-2 ring-teal-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 id="shopNameHeader" class="text-xs sm:text-base font-extrabold text-slate-900 truncate">فلیکس پرنٹنگ شاپ</h1>
+              <span id="roleBadge" class="hidden xs:inline-flex sm:inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-bold shrink-0 whitespace-nowrap">ایڈمن</span>
+            </div>
+            <p class="text-[10px] sm:text-[11px] text-teal-800/80 font-semibold truncate num">v19.2 · ہیڈر درست</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="btnQuickBackup" class="hdr-btn bg-slate-100/95 hover:bg-slate-200 text-slate-800 border border-slate-200/80">بیک اپ</button>
+          <button type="button" id="btnOpenSettings" class="hdr-btn border border-slate-300/90 bg-white hover:bg-slate-50 text-slate-700">سیٹنگز</button>
+          <button type="button" id="btnLogout" class="hdr-btn bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">لاگ آؤٹ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout Container -->
+<!-- ... existing ... -->
+  <script>
+  (() => {
+    const STORAGE_KEY = 'flex_pos_tailwind_v19_stable';
+    const ROLE_KEY = 'flex_pos_v19_role';
+    const MIGRATE_KEYS = [
+      'flex_pos_tailwind_v18_stable',
+      'flex_pos_tailwind_v17_stable','flex_pos_tailwind_v17_formula',
+<!-- ... existing ... -->
+      gate.classList.add('hidden');
+      shell.classList.remove('hidden');
+      byId('roleBadge').textContent = isAdmin() ? 'ایڈمن' : 'مینیجر';
+      byId('roleBadge').className = 'hidden sm:inline-flex items-center text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 whitespace-nowrap ' + (isAdmin() ? 'bg-slate-900 text-white' : 'bg-teal-100 text-teal-900');
+      byId('bankDepositCard').classList.toggle('hidden', !isAdmin());
+<!-- ... existing ... -->

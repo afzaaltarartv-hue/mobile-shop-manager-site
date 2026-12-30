@@ -1,0 +1,170 @@
+<!-- ... existing code ... -->
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnDownloadBackup" class="btn-touch text-xs bg-slate-900 text-white">بیک اپ محفوظ (Save As)</button>
+          <label class="btn-touch text-xs border border-slate-300 bg-white flex items-center justify-center cursor-pointer">
+            ریسٹور کریں <input id="restoreBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button type="button" id="btnShareBackup" class="btn-touch w-full text-xs bg-emerald-600 text-white">شیئر کریں (Drive / WhatsApp)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin-Only Edit Material Modal -->
+  <div id="editMaterialModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/65 p-3 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h2 class="text-base font-extrabold text-slate-900">آئٹم / میٹریل میں ترمیم (Admin)</h2>
+        <button type="button" id="closeEditMatModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <form id="editMaterialForm" class="space-y-3">
+        <input id="editMatId" type="hidden" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">میٹریل کا نام *</label>
+          <input id="editMatName" type="text" required class="field" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ریٹ / Sq.Ft *</label>
+            <input id="editMatRate" type="number" min="1" step="1" inputmode="numeric" required class="field num" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">موجودہ اسٹاک (Sq.Ft)</label>
+            <input id="editMatSqft" type="number" min="0" step="0.01" inputmode="decimal" required class="field num" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">کم اسٹاک الرٹ (Sq.Ft)</label>
+          <input id="editMatLowAlert" type="number" min="0" step="1" inputmode="numeric" required class="field num" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit" class="btn-primary text-sm">تبدیلیاں محفوظ کریں</button>
+          <button type="button" id="cancelEditMatModal" class="btn-touch border border-slate-300 bg-white text-sm">منسوخ</button>
+        </div>
+        <button type="button" id="btnDeleteMaterial" class="btn-touch w-full text-xs bg-rose-50 text-rose-700 border border-rose-200">یہ آئٹم حذف کریں</button>
+      </form>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+        if (byId('stockMaterialsList')) {
+          byId('stockMaterialsList').innerHTML = state.materials.map((m) => `
+            <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</p>
+                <p class="text-slate-500 num">ریٹ: ${fmtRs(m.rate)} / sq.ft • الرٹ: ${Number(m.lowAlert ?? 150)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-900 font-extrabold num">${Number(m.sqft).toFixed(1)} sq.ft</span>
+                ${isAdmin() ? `<button type="button" data-edit-mat="${escapeHtml(m.id)}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 font-bold hover:bg-slate-100">ترمیم</button>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+<!-- ... existing code ... -->
+        // Delegated clicks
+        document.addEventListener('click', (e) => {
+          const rm = e.target.closest('[data-rm-draft]');
+          if (rm) { draftItems.splice(Number(rm.dataset.rmDraft), 1); syncBillingCalc(false); return; }
+          const editMat = e.target.closest('[data-edit-mat]');
+          if (editMat) {
+            if (!isAdmin()) return showToast('صرف ایڈمن آئٹم میں ترمیم کر سکتا ہے');
+            const m = state.materials.find((x) => x.id === editMat.dataset.editMat);
+            if (!m) return;
+            byId('editMatId').value = m.id;
+            byId('editMatName').value = m.name;
+            byId('editMatRate').value = String(m.rate || 0);
+            byId('editMatSqft').value = String(m.sqft || 0);
+            byId('editMatLowAlert').value = String(m.lowAlert ?? 150);
+            byId('editMaterialModal')?.classList.remove('hidden');
+            return;
+          }
+          const inv = e.target.closest('[data-open-inv]');
+<!-- ... existing code ... -->
+        // Edit Material Modal (Admin only)
+        byId('closeEditMatModal')?.addEventListener('click', () => byId('editMaterialModal')?.classList.add('hidden'));
+        byId('cancelEditMatModal')?.addEventListener('click', () => byId('editMaterialModal')?.classList.add('hidden'));
+        byId('editMaterialForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!isAdmin()) return showToast('صرف ایڈمن آئٹم میں ترمیم کر سکتا ہے');
+          const id = byId('editMatId').value;
+          const m = state.materials.find((x) => x.id === id);
+          if (!m) return;
+          const name = (byId('editMatName').value || '').trim();
+          const rate = parseFloat(byId('editMatRate').value) || 0;
+          const sqft = Math.max(0, parseFloat(byId('editMatSqft').value) || 0);
+          const lowAlert = Math.max(0, parseInt(byId('editMatLowAlert').value, 10) || 0);
+          if (!name || rate <= 0) return showToast('درست نام اور ریٹ درج کریں');
+          m.name = name;
+          m.rate = rate;
+          m.sqft = +sqft.toFixed(2);
+          m.lowAlert = lowAlert;
+          saveState();
+          byId('editMaterialModal')?.classList.add('hidden');
+          renderAll();
+          showToast('آئٹم اپ ڈیٹ ہو گیا');
+        });
+        byId('btnDeleteMaterial')?.addEventListener('click', () => {
+          if (!isAdmin()) return showToast('صرف ایڈمن آئٹم حذف کر سکتا ہے');
+          const id = byId('editMatId').value;
+          const m = state.materials.find((x) => x.id === id);
+          if (!m) return;
+          if (state.materials.length <= 1) return showToast('کم از کم ایک آئٹم باقی رہنا ضروری ہے');
+          state.materials = state.materials.filter((x) => x.id !== id);
+          saveState();
+          byId('editMaterialModal')?.classList.add('hidden');
+          renderAll();
+          showToast(`"${m.name}" حذف ہو گیا`);
+        });
+
+        // Smart Backup Save Location & Share
+        const dlBackup = async () => {
+          const fileName = `flex-pos-backup-${todayStr()}.json`;
+          const content = JSON.stringify(state, null, 2);
+          const blob = new Blob([content], { type: 'application/json' });
+          try {
+            if (typeof window.showSaveFilePicker === 'function') {
+              const handle = await window.showSaveFilePicker({
+                suggestedName: fileName,
+                types: [{ description: 'JSON Backup', accept: { 'application/json': ['.json'] } }]
+              });
+              const writable = await handle.createWritable();
+              await writable.write(blob);
+              await writable.close();
+              showToast('بیک اپ منتخب لوکیشن پر محفوظ ہو گیا');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('بیک اپ ڈاؤن لوڈ ہو گیا');
+        };
+        const shareBackup = async () => {
+          const fileName = `flex-pos-backup-${todayStr()}.json`;
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const file = new File([blob], fileName, { type: 'application/json' });
+          if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+            try {
+              await navigator.share({
+                title: `${state.settings.shopName} — بیک اپ`,
+                text: `JSON بیک اپ فائل (${todayStr()})`,
+                files: [file]
+              });
+              showToast('بیک اپ شیئر کر دیا گیا');
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          dlBackup();
+        };
+        byId('btnQuickBackup')?.addEventListener('click', dlBackup);
+        byId('btnDownloadBackup')?.addEventListener('click', dlBackup);
+        byId('btnShareBackup')?.addEventListener('click', shareBackup);
+<!-- ... existing code ... -->

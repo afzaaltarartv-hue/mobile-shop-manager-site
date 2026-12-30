@@ -1,0 +1,210 @@
+<!-- ... existing code ... -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">گاہک کا نام *</label>
+                <input id="billCustomer" list="customerDatalist" type="text" placeholder="نام لکھیں یا منتخب کریں" class="field" />
+                <datalist id="customerDatalist"></datalist>
+                <p id="billCustomerDueHint" class="text-[11px] text-amber-700 font-bold mt-1 hidden"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">فون / واٹس ایپ</label>
+                <input id="billPhone" type="tel" placeholder="0300-1234567" class="field num" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end">
+              <div class="col-span-2 sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">بل کی تاریخ</label>
+                <input id="billDate" type="date" class="field num" />
+              </div>
+              <button type="button" id="btnBillToday" class="btn-touch bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs border border-slate-200">آج کی تاریخ</button>
+            </div>
+          </div>
+
+          <div class="card p-4 space-y-3.5">
+<!-- ... existing code ... -->
+      <div class="space-y-2.5">
+        <input id="cfgShopName" type="text" placeholder="دکان کا نام" class="field" />
+        <input id="cfgBankName" type="text" placeholder="واحد بینک کا نام" class="field" />
+        <input id="cfgBankAcc" type="text" placeholder="اکاؤنٹ / IBAN" class="field num" />
+        <button type="button" id="btnSaveSettings" class="btn-primary w-full text-sm">سیٹنگز محفوظ کریں</button>
+      </div>
+      <div id="adminPinSection" class="border-t border-slate-200 pt-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-extrabold text-slate-900">پاسورڈ / PIN تبدیل کریں (صرف ایڈمن)</p>
+          <button type="button" id="btnResetPins" class="text-[11px] font-bold text-rose-700 hover:underline">ڈیفالٹ ری سیٹ</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نیا ایڈمن PIN</label>
+            <input id="cfgAdminPin" type="password" inputmode="numeric" placeholder="مثلاً 1234" class="field num" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">ایڈمن PIN تصدیق</label>
+            <input id="cfgAdminPinConfirm" type="password" inputmode="numeric" placeholder="دوبارہ لکھیں" class="field num" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">نیا مینیجر PIN</label>
+            <input id="cfgManagerPin" type="password" inputmode="numeric" placeholder="مثلاً 5678" class="field num" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">مینیجر PIN تصدیق</label>
+            <input id="cfgManagerPinConfirm" type="password" inputmode="numeric" placeholder="دوبارہ لکھیں" class="field num" />
+          </div>
+        </div>
+        <button type="button" id="btnSavePins" class="btn-touch w-full bg-indigo-700 text-white text-xs">پاسورڈ / PIN محفوظ کریں</button>
+      </div>
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+<!-- ... existing code ... -->
+    const STORAGE_KEY = 'flex_pos_tailwind_v19_6_stable';
+    const LEGACY_KEYS = ['flex_pos_tailwind_v19_5_stable', 'flex_pos_tailwind_v19_stable', 'flex_pos_tailwind_v18_stable', 'flex_pos_tailwind_v14_clean'];
+    const ROLE_KEY = 'flex_pos_v19_6_role';
+    const DEFAULT_PINS = { admin: '1234', manager: '5678' };
+<!-- ... existing code ... -->
+    const defaultState = () => ({
+      settings: { shopName: 'فلیکس پرنٹنگ شاپ', bankName: 'Meezan Bank', bankAccount: '' },
+      auth: { adminPin: DEFAULT_PINS.admin, managerPin: DEFAULT_PINS.manager },
+      cash: 15000,
+<!-- ... existing code ... -->
+        return {
+          ...d,
+          ...p,
+          settings: { ...d.settings, ...(p.settings || {}) },
+          auth: {
+            adminPin: String(p.auth?.adminPin || DEFAULT_PINS.admin),
+            managerPin: String(p.auth?.managerPin || DEFAULT_PINS.manager)
+          },
+          materials: Array.isArray(p.materials) && p.materials.length ? p.materials : d.materials,
+<!-- ... existing code ... -->
+    function syncAuthUI() {
+      const gate = byId('loginGate');
+      const shell = byId('appShell');
+      if (!sessionRole) {
+        gate.classList.remove('hidden');
+        shell.classList.add('hidden');
+        return;
+      }
+      gate.classList.add('hidden');
+      shell.classList.remove('hidden');
+      byId('roleBadge').textContent = isAdmin() ? 'ایڈمن' : 'مینیجر';
+      byId('btnHeaderLogin').textContent = isAdmin() ? 'رول تبدیل' : 'ایڈمن / تبدیل';
+      byId('bankDepositCard').classList.toggle('hidden', !isAdmin());
+      byId('adminPinSection').classList.toggle('hidden', !isAdmin());
+      if (!byId('billDate').value) byId('billDate').value = todayStr();
+      renderAll();
+    }
+<!-- ... existing code ... -->
+    // Auth events
+    function doLogin(user, pin, errEl, onOk) {
+      const key = String(user || '').trim().toLowerCase();
+      const expectedPin = key === 'admin'
+        ? (state.auth?.adminPin || DEFAULT_PINS.admin)
+        : key === 'manager'
+          ? (state.auth?.managerPin || DEFAULT_PINS.manager)
+          : null;
+      if (!expectedPin || String(pin || '').trim() !== String(expectedPin)) {
+        errEl.textContent = 'غلط یوزر نام یا PIN';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      sessionRole = key;
+      try { sessionStorage.setItem(ROLE_KEY, sessionRole); } catch {}
+      onOk?.();
+      syncAuthUI();
+      toast(`${key === 'admin' ? 'ایڈمن' : 'مینیجر'} لاگ ان فعال`);
+    }
+<!-- ... existing code ... -->
+      const totalSqft = draftItems.reduce((s, i) => s + i.area, 0);
+      const total = draftItems.reduce((s, i) => s + i.subtotal, 0);
+      const adv = getAdvanceValues();
+      const paidTotal = adv.cash + adv.bank;
+      const balance = Math.max(0, total - paidTotal);
+      const billDate = byId('billDate').value || todayStr();
+      const order = {
+        id: 'INV-' + (1001 + state.orders.length),
+        date: billDate,
+        customer,
+<!-- ... existing code ... -->
+      byId('billCustomer').value = '';
+      byId('billPhone').value = '';
+      byId('billNote').value = '';
+      byId('billDate').value = todayStr();
+      byId('walkInToggle').checked = false;
+<!-- ... existing code ... -->
+    // Settings & Smart Backup
+    byId('btnBillToday').addEventListener('click', () => {
+      byId('billDate').value = todayStr();
+      toast('آج کی تاریخ سیٹ ہو گئی');
+    });
+
+    byId('btnOpenSettings').addEventListener('click', () => {
+      byId('cfgShopName').value = state.settings.shopName;
+      byId('cfgBankName').value = state.settings.bankName;
+      byId('cfgBankAcc').value = state.settings.bankAccount;
+      byId('cfgAdminPin').value = '';
+      byId('cfgAdminPinConfirm').value = '';
+      byId('cfgManagerPin').value = '';
+      byId('cfgManagerPinConfirm').value = '';
+      byId('settingsModal').classList.remove('hidden');
+    });
+    byId('closeSettingsModal').addEventListener('click', () => byId('settingsModal').classList.add('hidden'));
+    byId('btnSaveSettings').addEventListener('click', () => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      state.settings.shopName = byId('cfgShopName').value.trim() || 'فلیکس پرنٹنگ شاپ';
+      state.settings.bankName = byId('cfgBankName').value.trim() || 'Meezan Bank';
+      state.settings.bankAccount = byId('cfgBankAcc').value.trim();
+      saveState();
+      renderAll();
+      byId('settingsModal').classList.add('hidden');
+      toast('سیٹنگز محفوظ');
+    });
+
+    byId('btnSavePins').addEventListener('click', () => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      const aPin = byId('cfgAdminPin').value.trim();
+      const aConf = byId('cfgAdminPinConfirm').value.trim();
+      const mPin = byId('cfgManagerPin').value.trim();
+      const mConf = byId('cfgManagerPinConfirm').value.trim();
+
+      if (!aPin && !mPin) return toast('کم از کم ایک نیا PIN درج کریں');
+      state.auth = state.auth || { adminPin: DEFAULT_PINS.admin, managerPin: DEFAULT_PINS.manager };
+
+      if (aPin) {
+        if (aPin.length < 4) return toast('ایڈمن PIN کم از کم 4 حروف کا ہو');
+        if (aPin !== aConf) return toast('ایڈمن PIN اور تصدیق ایک جیسے نہیں ہیں');
+        state.auth.adminPin = aPin;
+      }
+      if (mPin) {
+        if (mPin.length < 4) return toast('مینیجر PIN کم از کم 4 حروف کا ہو');
+        if (mPin !== mConf) return toast('مینیجر PIN اور تصدیق ایک جیسے نہیں ہیں');
+        state.auth.managerPin = mPin;
+      }
+
+      saveState();
+      byId('cfgAdminPin').value = '';
+      byId('cfgAdminPinConfirm').value = '';
+      byId('cfgManagerPin').value = '';
+      byId('cfgManagerPinConfirm').value = '';
+      toast('پاسورڈ / PIN اپ ڈیٹ ہو گئے');
+    });
+
+    byId('btnResetPins').addEventListener('click', () => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      state.auth = { adminPin: DEFAULT_PINS.admin, managerPin: DEFAULT_PINS.manager };
+      saveState();
+      toast('PIN ڈیفالٹ (1234 / 5678) پر ری سیٹ ہو گئے');
+    });
+<!-- ... existing code ... -->
+        state = {
+          ...defaultState(),
+          ...p,
+          settings: { ...defaultState().settings, ...(p.settings || {}) },
+          auth: {
+            adminPin: String(p.auth?.adminPin || DEFAULT_PINS.admin),
+            managerPin: String(p.auth?.managerPin || DEFAULT_PINS.manager)
+          }
+        };
+        saveState();
+        renderAll();
+        toast('ریسٹور مکمل');
+<!-- ... existing code ... -->

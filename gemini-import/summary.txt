@@ -1,7 +1,286 @@
-page characters: 24490048 (chosen android-chrome)
+page characters: 24487730 (chosen desktop-chrome)
 candidates:
-  android-chrome try 1: len=24490048 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 events=97
-errors (0):
+  android-chrome try 1: len=873388 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
+  desktop-chrome try 2: len=870031 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
+  googlebot try 3: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 events=0
+  android-chrome try 4: len=873442 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
+  desktop-chrome try 5: len=24487730 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 events=97
+errors (1):
+  string json failed len=21755065: JSONDecodeError: Expecting ',' delimiter: line 1 column 21755066 (char 21755065)
 titles: []
-queries (0):
-artifacts (0):
+queries (90):
+  1. ایک فلیکس پرنٹنگ شاپ کی ایپ بنانی ہے جس میں آئٹم سکوائر فٹ کے حساب سے سیل ہوتی ہیں اور سکوائر فٹ کے حساب سے مال ایڈ ہوتا ہے۔ کیا آپ اس طرح کی ایپ بنا سکتے ہیں؟
+  2. اس کی ایک بہترین سی ایپ بنا دیں۔
+  3. اس کو موبائل فرینڈلی ایپ کے طور پر بنائیں۔
+  4. اس میں کیش والا اپشن بھی دے دیں کہ پاس کتنی کیش موجود ہے اور کتنی جو ہے وہ بینک میں جمع کرا دی ہے۔
+  5. ایپ صحیح نہیں بنی، کوئی بھی اپشن کام نہیں کر رہا۔ بہترین کر کے اچھا سا لک بنا دیں۔
+  6. اس کو ڈاؤن لوڈ کرنے کا لنک دے دیں تاکہ میں کمپیوٹر پر چلا کر ٹیسٹ کر سکوں۔
+  7. اگر اس کا ڈیٹا کسی خاص جگہ پر سٹور کرنا ہو تو اس کا کیا اپشن ہوگا؟
+  8. अच्छा, अगर आप इसको Firebase के साथ जोड़ेंगे तो जब मैं कंप्यूटर में चलाऊंगा, फिर भी यह उसके साथ लिंक कर जाएगा?
+  9. جی اس میں فائر بیس والا اپشن دے دیں اور اس میں دو لاگن بنا دیں ایک ایڈمن کا اور ایک کیشیئر کا۔ ایڈمن جو ہے اس کے پاس ساری ایکسیس ہونی چاہیے اور جو کیشیئر ہے وہ سٹاک ایڈ کر سکے مگر سٹاک کو ڈیلیٹ وغیرہ نہ کر سکے۔
+  10. اس میں واٹس ایپ کا اپشن بھی ڈال دیں جو کہ گاہکوں کو واٹس ایپ کر کے بتایا جا سکے ان کی لیجر وغیرہ۔
+  11. Isko download kaise karun?
+  12. میں موبائل پر ہوں، اس کا کوئی آپشن دے دیں۔
+  13. hundred par hundred par
+  14. Android phone use kar raha hoon.
+  15. ایپ کو مزید ذرا بہتر طریقے سے بنائیں اور اس میں وہ بیک اپ اور ریسٹور والا اپشن بھی ڈالیں۔
+  16. جی فائر سٹور سے لنک کرنے کا طریقہ بھی بتا دیں یا ہو سکتا ہے تو خود اس کو فائر سٹور سے لنک کر دیں۔
+  17. اگر میں آپ کو فائر بیس ایکسس دے دوں تو آپ وہاں جا کر یہ کر دیں گے؟
+  18. اس کو HTML میں کنورٹ کریں۔
+  19. اس میں تبدیلی کرنی ہے، بل بناتے وقت خود سے فیڈ ڈالنے کا اپشن بھی دے دیں اور اس میں رپورٹس والا اپشن بھی دے دیں اور صرف کیش والا جو ہے نا صرف ایک بینک میں جمع کرنے کا اپشن رکھیں اور ایک ہی بینک میں کروانے کا اپشن رکھیں۔
+  20. میرا مطلب ہے اس کو جو اوپر والا موبائل میں کھلنے والا اپشن ہے اس کے ساتھ بنائیں، ایچ ٹی ایم ایل نہ بنائیں۔
+  21. اس کو ٹیل ونڈ موبائل پوز والے اپشن میں بنائیں۔
+  22. میں اس کو یہاں کھول کر چیک کرنا چاہتا ہوں تو وہ والا اپشن بنا دیں جو ادھر میں کھول سکوں۔
+  23. باقی سب ٹھیک ہے۔ بل بنانے والے اپشن سے فنشنگ والا خانہ ختم کر دیں۔ رقبہ فکس نہیں، رقبہ اپنی مرضی کے مطابق کرنے کا اپشن دے دیں اور رقم خود سے ڈالنے کا اپشن ختم کر کے اٹو کر دیں۔
+  24. معذرت کے ساتھ، ایپ میں کوئی تبدیلی نہیں ہوئی۔
+  25. بل میں رقم کا خانہ ڈالیں اور جو خانہ خود سے اختیاری والا ہے اس میں اس کے اوپر تفصیل کا اپشن لگا دیں باقی ختم کر دیں۔
+  26. گاہک کی تفصیل میں واک ان کسٹمر کا خانہ بھی شامل کریں اور زیر التوا والا خانہ ختم کر دیں۔
+  27. ایپ کام نہیں کر رہی، ذرا تفصیل سے چیک کریں۔
+  28. کھاتوں میں وینڈر بنانے کا آپشن بھی دیں اور نئی چیز ایڈ کرتے وقت بھی وینڈر والا خانہ دیں جس سے مال لیا ہو۔
+  29. رپورٹس میں سیل رپورٹ کسی بھی دن کی، کسٹمر کے بقایا جات، تمام کسٹمر کے بقایوں کی رپورٹ کسی بھی ایک کسٹمر کی یا سب کی، وینڈر کے بقایا جات یا ادائیگی کی رپورٹ کا اپشن بھی ڈال دیں۔
+  30. اس میں کسٹمر کو لیجر سینڈ کرنے کے لیے واٹس ایپ کا اپشن بھی دیں۔
+  31. ایپ کام نہیں کر رہی، ذرا تفصیل سے چیک کریں اور اس میں ایڈمن اور مینیجر کا لاگ ان بھی بنا دیں۔
+  32. نیا کسٹمر ایڈ کرنے کا پورا طریقہ ڈالیں، اس میں کسٹمر کا پہلے سے بقایا ڈالنے کا طریقہ بھی بنائیں۔
+  33. ایپ کو ٹھیک طرح سے دیکھیں، ایپ اوپن نہیں ہو رہی۔
+  34. نئی سیل میں ایک سیل مکمل ہوتے ہی ساتھ ہی دوسری سیل کا اپشن بھی دے دیں جس کے ذریعے تین چار سیلیں بنائی جا سکیں اور اینڈ میں بل میں شامل ہو جائے۔
+  35. ذرا تفصیل کے ساتھ بنائیں ویب اوپن نہیں ہو رہی۔
+  36. Reports mein vendor bqaye ki report, customer report, stock ki report aur daily kisi bhi tareekh ki sale report nikalne ka option bana dein.
+  37. یہ پوری طرح کھل نہیں رہی ہے، براہ مہربانی اچھی طرح سے چیک کر کے دوبارہ چیک کریں۔
+  38. یہ پوری طرح سے کھل نہیں رہی، براہ مہربانی اچھی طرح سے اس کو چیک کر کے دوبارہ بنا دیں۔
+  39. کیا ہم اس میں اپنی مرضی سے جیسے کیلکولیٹر استعمال کرتے ہیں، رقبہ دیں اور رقبے والے خانے میں وہ انسر دے، ایسا ہو سکتا ہے؟ میں اپ کو مثال دیتا ہوں۔
+2+2+2+2=8
+  40. جی میں یہ چاہتا ہوں کہ ایک خانے میں یہ کلیہ بھی لکھا رہے اور دوسرے رقبے والے خانے میں اس کا انسر ا جائے اور وہی بل پر بھی ا جائے۔
+  41. App open nahi ho rahi, zara tafseel se check karein.
+  42. رقبے کا کلیہ کام نہیں کر رہا لہذا سیدھا سیدھا اس جگہ پہ کیلکولیٹر والا سسٹم دیں جو رقبہ والا خانے میں جمع کرتا جائے۔
+  43. App open nahi ho rahi, thoda check karein.
+  44. کلیہ پھر کام نہیں کر رہا۔ میں چاہتا ہوں کہ رقبہ فارمولا والے خانے میں ہم جو بھی پلس، مائنس اور ملٹی پلائی یا ضرب کریں، وہ چیز رقبہ والا جو خانہ ہے اس کا جواب اس میں ا جائے۔
+  45. App open nahi ho rahi.
+  46. क्या इस ऐप में जो बैकअप फाइल है उसको सेव करने के लिए लोकेशन दे सकते हैं?
+  47. जी बिल्कुल यह भी कर दें और जो अपना है ना ایٹم ڈالنے کا ایٹم کو موڈیفائی کرنے کا اپشن بھی ایڈمن को दे दें बाकी सब वैसे का वैसा रहने दें।
+  48. App theek nahi bani. Isko check karein kya hua hai?
+  49. ایپ کے نیچے دیے گئے بٹن تھوڑے سے بڑے اور دو لائنوں میں کر سکتے ہیں؟
+  50. کیا ایپ کے بٹن تھوڑے سے سٹائلش بنائے جا سکتے ہیں؟
+  51. मेरे ख्याल में इसको पटना को थोड़ा चेंज कर दें।
+  52. App mein thoda error aa raha hai, check karke error khatam kar dein.
+  53. سب سے اوپر والے بٹنوں میں کچھ گڑبڑ ہے، ان کو ذرا درست کر دیں۔
+  54. App sahi tarah open nahi ho rahi, zara check karein.
+  55. Admin login वाला बटन बिल्कुल छुप गया है, उसको दुरुस्त कर दो।
+  56. App theek tarah khul nahi rahi.
+  57. سیٹنگز میں ایڈمن اور مینیجر کا پاسورڈ چینج کرنے کا اپشن دے دیں اور نئے بل میں ڈیٹ خود سے ایڈجسٹ کرنے کا اپشن بھی دے دیں۔
+  58. ایپ ٹھیک طرح اوپن نہیں ہو رہی ہے۔
+  59. ایپ کدھر ہے؟ وہ نظر نہیں آ رہی۔
+  60. ऐप का इंटरफेस ऊपर से बिल्कुल खराब है और बैकअप फाइल भी डाउनलोड नहीं हो रही।
+  61. जी बिल्कुल, ऐप को इन तीनों तरह से ठीक कर दें।
+  62. ڈاؤن لوڈ لنک کام نہیں کر رہا بیک اپ فائل کا۔
+  63. پوری طرح کام نہیں کر رہی، فکس کریں۔
+  64. App nazar nahi aa rahi.
+  65. ڈاؤن لوڈ یا شیئر والا کوئی بھی بٹن کام نہیں کر رہا۔ کیا ہم ایسا کر سکتے ہیں کہ کوئی بھی آئٹم ایک کسٹمر کو سیل کریں تو اس کو جو ریٹ لگے، اس کے دوبارہ والے بل میں بھی وہی ریٹ خود بخود سلیکٹ ہو جائے اس آئٹم کا؟
+  66. ایپ نظر نہیں آ رہی۔
+  67. ڈاؤن لوڈ شیئر اور ڈاؤن لوڈ لنک بٹن کام نہیں کرتے، ان کی جگہ جیسن والا کوئی اپشن دے دیں جس سے فائل ڈاؤن لوڈ ہو سکے۔
+  68. जी कर दे।
+  69. Kuch bhi usme tabdeel nahi hua, sab ka sab wahi pehle wala hai.
+  70. New material mein inka option bhi dein jo ke leader mein hoti hai.
+  71. نئے مٹیریل میں انک سیاہی شامل کرنے کا بھی دے دیں جو کہ لیٹر میں ہوتی ہے۔
+  72. Ab nahi aayi.
+  73. App abhi bhi nazar nahi aa rahi.
+  74. ایپ کہاں پر ہے؟ ایپ ابھی بھی نہیں نظر ارہی۔
+  75. فائل کو ایپ کو دوبارہ سے دیکھیں اس میں کیا ایرر آ رہا ہے؟ ذرا دوبارہ سے اس کو دیکھیں۔
+  76. اچھا اس کو ایچ ٹی ایم ایل موڈ میں بنا دو۔
+  77. بہت اچھی ایپ تیار ہو گئی ہے، ٹیکسٹ سے ریسٹور کرنے کی بجائے فائل سے ریسٹور کرنے کا اپشن بھی بنائیں۔
+  78. فائل یہاں پر نظر نہیں آ رہی اور اس میں دیے گئے ایڈمن اور مینیجر کے جو پاسورڈ ہیں وہ بھی جو شو ہو رہے ہیں ڈیمو پاسورڈ وہ ختم کر دیں اور کوئی اور طریقہ بتائیں کہ کیسے پاسورڈ لگا سکوں۔
+  79. نہیں، مجھے یہاں پر فائل کھولنے کا لنک نہیں نظر آ رہا۔
+  80. JSON میں ٹیکسٹ کی بجائے فائل سے ریسٹور کرنے والا آپشن ڈال دیں۔
+  81. Johnson restore wala system nahi aaya.
+  82. ڈیش بورڈ سے جونسن بیک اپ ریسٹور والا بٹن ختم کر دیں، صرف ایڈمن کی سیٹنگ میں رہنے دیں۔
+  83. ایپ میں خرچ والا خانہ شامل کریں اور منافع یا نقصان والا حصہ بنائیں اور تمام رپورٹس جو ہیں وہ ڈیٹ ٹو ڈیٹ چیک کرنے کا اپشن دیں، خرچ کی رپورٹس کا اپشن بھی دیں اور منافع یا نقصان کی رپورٹ کا اپشن بھی دیں۔
+  84. کیش والا اپشن بھی ڈالیں کیش بینک میں جمع کرانے کا اپشن ہو۔
+  85. ਐਪ ਅਪਡੇਟ ਨਹੀਂ ਹੋਈ, ਦੁਬਾਰਾ ਅਪਡੇਟ ਕਰਦੇ।
+  86. डैशबोर्ड में भी सबसे ऊपर बड़ा सा सेल वाला बिलिंग वाला ऑप्शन डाल दें।
+  87. نیا مٹیریل بنانے اور سٹاک ایڈ کرنے والے اپشن میں رول ایڈ کرنے کے لیے لمبائی ضرب چوڑائی اور رول کا اپشن دیں جو پہلے والے میں بنایا ہوا تھا۔
+  88. स्टॉक ऐड करने वाले ऑप्शन में रोल की कीमत स्कॉर्पियो या बूट में देने से खुद-ब-खुद लागत निकल आने का ऑप्शन हो।
+  89. بیک اپ فائل ڈاؤن لوڈ کرنے کا اپشن ڈیش بورڈ پر بھی دے دیں جو کہ مینیجر اور ایڈمن دونوں استعمال کر سکیں۔
+  90. Give me the files bro
+artifacts (61):
+  #1 gemini-import/01-c_a96c7852a7057a9e_flex_printing_pos.html chars=60921 lines=1281 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   ';\n      renderDraftItems();\n    }\n\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #2 gemini-import/02-c_a96c7852a7057a9e_flex_printing_pos_mobile.html chars=57388 lines=1259 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   '     onPosMaterialChange();\n    }\n\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #3 gemini-import/03-c_a96c7852a7057a9e_flex_printing_pos_mobile.html chars=32607 lines=672 fenced=True
+    start: '<!-- ... existing code ... -->\n    <!-- Desktop Sidebar -->\n    <aside class="no-print hidden lg:block w-60 shrink-0">\n '
+    end:   '     onPosMaterialChange();\n    }\n\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #4 gemini-import/04-c_a96c7852a7057a9e_flex_printing_pos_mobile.html chars=68439 lines=1437 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   'enderDraft();\n      }\n\n      renderAll();\n    })();\n  </script>\n</body>\n</html>\n'
+  #5 gemini-import/05-c_a96c7852a7057a9e_flex_printing_pos_mobile.html chars=43064 lines=1115 fenced=False
+    start: 'html_content = """<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" c'
+    end:   'f.write(html_content)\n\nprint("Saved flex-printing-pos-app.html successfully.")\n\n'
+  #6 gemini-import/06-artifact-regex.html chars=27693 lines=563 fenced=False
+    start: 'firebase_html = """<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" '
+    end:   ' f:\n    f.write(firebase_html)\n\nprint("Saved flex-printing-pos-firebase.html")\n\n'
+  #7 gemini-import/07-artifact-regex.html chars=6682 lines=183 fenced=False
+    start: 'guide_html = """<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" con'
+    end:   'tf-8") as f:\n    f.write(guide_html)\n\nprint("Saved firebase-setup-guide.html")\n\n'
+  #8 gemini-import/08-artifact-regex.html chars=64976 lines=1356 fenced=False
+    start: 'html_code = """<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" cont'
+    end:   '8") as f:\n    f.write(html_code)\n\nprint("Saved flex-printing-pos-mobile.html")\n\n'
+  #9 gemini-import/09-artifact-regex.html chars=3901 lines=121 fenced=False
+    start: 'import os, zipfile\n\nwith open("flex-printing-pos-mobile.html", "r", encoding="utf-8") as f:\n    src = f.read()\n\n# Enhanc'
+    end:   'x-pos-pwa", fname), arcname=fname)\n\nprint(f"Created {zip_name} successfully.")\n\n'
+  #10 gemini-import/10-c_a96c7852a7057a9e_index.html chars=66675 lines=1380 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "('input', renderAll);\n\n    // Init\n    renderAll();\n  </script>\n</body>\n</html>\n"
+  #11 gemini-import/11-c_a96c7852a7057a9e_index.html chars=67748 lines=1414 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "('input', renderAll);\n\n    // Init\n    renderAll();\n  </script>\n</body>\n</html>\n"
+  #12 gemini-import/12-c_a96c7852a7057a9e_index.html chars=67427 lines=1407 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "('input', renderAll);\n\n    // Init\n    renderAll();\n  </script>\n</body>\n</html>\n"
+  #13 gemini-import/13-c_a96c7852a7057a9e_index.html chars=68517 lines=1435 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "('input', renderAll);\n\n    // Init\n    renderAll();\n  </script>\n</body>\n</html>\n"
+  #14 gemini-import/14-c_a96c7852a7057a9e_index.html chars=68812 lines=1432 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "('input', renderAll);\n\n    // Init\n    renderAll();\n  </script>\n</body>\n</html>\n"
+  #15 gemini-import/15-c_a96c7852a7057a9e_index.html chars=73635 lines=1568 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   'nderAll);\n    }\n\n    bindEvents();\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #16 gemini-import/16-c_a96c7852a7057a9e_index.html chars=85607 lines=1798 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   'nderAll);\n    }\n\n    bindEvents();\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #17 gemini-import/17-c_a96c7852a7057a9e_index.html chars=99069 lines=2014 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   'nderAll);\n    }\n\n    bindEvents();\n    renderAll();\n  </script>\n</body>\n</html>\n'
+  #18 gemini-import/18-c_a96c7852a7057a9e_index.html chars=15917 lines=309 fenced=True
+    start: '<!-- ... existing code ... -->\n            <h1 id="shopNameHeader" class="text-sm sm:text-base font-extrabold text-slate'
+    end:   ".open(url, '_blank', 'noopener,noreferrer');\n      });\n// ... existing code ...\n"
+  #19 gemini-import/19-c_a96c7852a7057a9e_index.html chars=98541 lines=1741 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "referrer');\n      });\n\n      renderAll();\n    })();\n  </script>\n</body>\n</html>\n"
+  #20 gemini-import/20-c_a96c7852a7057a9e_index.html chars=27694 lines=544 fenced=True
+    start: '<!-- ... existing code ... -->\n  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v10)</title>\n  <script src="https://cdn.t'
+    end:   "یا');\n        }\n        e.target.value = '';\n      });\n// ... existing code ...\n"
+  #21 gemini-import/21-c_a96c7852a7057a9e_index.html chars=90462 lines=1480 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #22 gemini-import/22-c_a96c7852a7057a9e_index.html chars=90360 lines=1500 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #23 gemini-import/23-c_a96c7852a7057a9e_index.html chars=95530 lines=1613 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #24 gemini-import/24-c_a96c7852a7057a9e_index.html chars=106275 lines=1781 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #25 gemini-import/25-c_a96c7852a7057a9e_index.html chars=106234 lines=1781 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #26 gemini-import/26-c_a96c7852a7057a9e_index.html chars=108638 lines=1831 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #27 gemini-import/27-c_a96c7852a7057a9e_index.html chars=109265 lines=1854 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #28 gemini-import/28-c_a96c7852a7057a9e_index.html chars=114838 lines=1968 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #29 gemini-import/29-c_a96c7852a7057a9e_index.html chars=122356 lines=2106 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #30 gemini-import/30-c_a96c7852a7057a9e_index.html chars=118169 lines=2056 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #31 gemini-import/31-c_a96c7852a7057a9e_index.html chars=123405 lines=2177 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #32 gemini-import/32-c_a96c7852a7057a9e_index.html chars=116397 lines=1996 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge || ''));\n        syncAuthUI();\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #33 gemini-import/33-c_a96c7852a7057a9e_index.html chars=9115 lines=171 fenced=True
+    start: '<!-- ... existing code ... -->\n      <div class="border-t border-slate-200 pt-3 space-y-2">\n        <div class="grid gri'
+    end:   "ackup')?.addEventListener('click', shareBackup);\n<!-- ... existing code ... -->\n"
+  #34 gemini-import/34-c_a96c7852a7057a9e_index.html chars=104327 lines=1892 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "r.message || 'Initialization error');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #35 gemini-import/35-c_a96c7852a7057a9e_index.html chars=104677 lines=1892 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "r.message || 'Initialization error');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #36 gemini-import/36-c_a96c7852a7057a9e_index.html chars=106564 lines=1941 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "r.message || 'Initialization error');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #37 gemini-import/37-c_a96c7852a7057a9e_index.html chars=109637 lines=2021 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "r.message || 'Initialization error');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #38 gemini-import/38-c_a96c7852a7057a9e_index.html chars=110482 lines=2027 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "inGate')?.classList.remove('hidden');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #39 gemini-import/39-c_a96c7852a7057a9e_index.html chars=11615 lines=257 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "DepositCard').classList.toggle('hidden', !isAdmin());\n<!-- ... existing ... -->\n"
+  #40 gemini-import/40-c_a96c7852a7057a9e_index.html chars=83824 lines=1534 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "بتدائی لوڈ خرابی');\n    }\n    syncAuthUI();\n  })();\n  </script>\n</body>\n</html>\n"
+  #41 gemini-import/41-c_a96c7852a7057a9e_index.html chars=10543 lines=190 fenced=True
+    start: '<!-- ... existing code ... -->\n  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v19.4 · لاگ ان و ہیڈر درست)</title>\n  <me'
+    end:   ").classList.add('hidden');\n      syncAuthUI();\n    });\n// ... existing code ...\n"
+  #42 gemini-import/42-c_a96c7852a7057a9e_index.html chars=90458 lines=1697 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ginGate').classList.remove('hidden');\n    }\n  })();\n  </script>\n</body>\n</html>\n"
+  #43 gemini-import/43-c_a96c7852a7057a9e_index.html chars=9994 lines=211 fenced=True
+    start: '<!-- ... existing code ... -->\n            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">\n              <div>\n     '
+    end:   "      renderAll();\n        toast('ریسٹور مکمل');\n<!-- ... existing code ... -->\n"
+  #44 gemini-import/44-c_a96c7852a7057a9e_index.html chars=84824 lines=1483 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "obalError(err.message || 'Init Error'); }\n    })();\n  </script>\n</body>\n</html>\n"
+  #45 gemini-import/45-c_a96c7852a7057a9e_index.html chars=89509 lines=1554 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #46 gemini-import/46-c_a96c7852a7057a9e_index.html chars=90148 lines=1583 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #47 gemini-import/47-c_a96c7852a7057a9e_index.html chars=92433 lines=1629 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #48 gemini-import/48-c_a96c7852a7057a9e_index.html chars=97909 lines=1738 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #49 gemini-import/49-c_a96c7852a7057a9e_index.html chars=94856 lines=1681 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #50 gemini-import/50-c_a96c7852a7057a9e_index.html chars=96269 lines=1709 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "te')?.classList.remove('hidden');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #51 gemini-import/51-artifact-regex.html chars=4141 lines=107 fenced=False
+    start: '<!-- Backup / Restore Modal: File-based JSON Restore (no text paste) -->\n<div id="backupModal" class="fixed inset-0 z-50'
+    end:   "نتخب کریں۔', true);\n    } finally {\n      input.value = '';\n    }\n  }\n</script>\n"
+  #52 gemini-import/52-c_a96c7852a7057a9e_index.html chars=89495 lines=1644 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ror(err.message || 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #53 gemini-import/53-c_a96c7852a7057a9e_index.html chars=89678 lines=1650 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ror(err.message || 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #54 gemini-import/54-c_a96c7852a7057a9e_index.html chars=110029 lines=1963 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ror(err.message || 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #55 gemini-import/55-c_a96c7852a7057a9e_index.html chars=123426 lines=2196 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #56 gemini-import/56-c_a96c7852a7057a9e_index.html chars=139732 lines=2458 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #57 gemini-import/57-c_a96c7852a7057a9e_index.html chars=142163 lines=2496 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #58 gemini-import/58-c_a96c7852a7057a9e_index.html chars=143790 lines=2525 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #59 gemini-import/59-c_a96c7852a7057a9e_index.html chars=147829 lines=2584 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #60 gemini-import/60-c_a96c7852a7057a9e_index.html chars=151703 lines=2661 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"
+  #61 gemini-import/61-c_a96c7852a7057a9e_index.html chars=153344 lines=2690 fenced=True
+    start: '<!DOCTYPE html>\n<html lang="ur" dir="rtl">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=devi'
+    end:   "ge ? err.message : 'Init Error');\n      }\n    })();\n  </script>\n</body>\n</html>\n"

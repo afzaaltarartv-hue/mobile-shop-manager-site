@@ -1,0 +1,1114 @@
+html_content = """<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فلیکس پرنٹنگ POS و اسٹاک ایپ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Nastaliq Urdu", "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.85;
+      padding-bottom: 92px;
+    }
+
+    .num { font-family: "Inter", system-ui, sans-serif; direction: ltr; unicode-bidi: isolate; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 { margin: 0; font-size: 1.12rem; font-weight: 700; line-height: 1.5; }
+    .brand p { margin: 0; font-size: 0.78rem; opacity: 0.88; line-height: 1.4; }
+
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 860px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .grid-2, .grid-4 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title { margin: 0; font-size: 1rem; font-weight: 700; }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .kpi .label { font-size: 0.78rem; color: var(--muted); }
+    .kpi .value { font-size: 1.32rem; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .kpi.cash { border-top: 4px solid var(--success); }
+    .kpi.bank { border-top: 4px solid var(--primary); }
+    .kpi.due { border-top: 4px solid var(--warning); }
+    .kpi.stock { border-top: 4px solid #7c3aed; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+      min-height: 42px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--ink);
+      min-height: 44px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .calc-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      text-align: center;
+    }
+    @media (max-width: 600px) { .calc-box { grid-template-columns: 1fr; } }
+    .calc-box .k { font-size: 0.76rem; color: var(--primary-dark); }
+    .calc-box .v { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); }
+
+    .list-item {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-bad { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: #fff;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 4px 10px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .nav-btn span.ico { font-size: 1.15rem; line-height: 1; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; background: var(--primary-soft); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .invoice-box {
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+    }
+
+    @media print {
+      .topbar, .bottom-nav, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>فلیکس پرنٹنگ POS و اسٹاک ایپ</h1>
+        <p>سکوائر فٹ حساب، رول اسٹاک، کیش و بینک کھاتہ اور بلنگ</p>
+      </div>
+      <div class="topbar-actions no-print">
+        <button class="btn btn-light btn-sm" id="btnExport">بیک اپ JSON</button>
+        <label class="btn btn-light btn-sm" style="margin:0;cursor:pointer;">
+          ری اسٹور <input type="file" id="importFile" accept=".json" hidden />
+        </label>
+        <button class="btn btn-light btn-sm" id="btnReset">ری سیٹ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="kpi cash">
+          <div class="label">موجودہ کیش (Cash in Hand)</div>
+          <div class="value num" id="kpiCash">Rs 0</div>
+          <div class="sub">دکان میں موجود نقدی</div>
+        </div>
+        <div class="kpi bank">
+          <div class="label">بینک بیلنس (Bank)</div>
+          <div class="value num" id="kpiBank">Rs 0</div>
+          <div class="sub">بینک اکاؤنٹ میں جمع رقم</div>
+        </div>
+        <div class="kpi due">
+          <div class="label">کل بقایا (Receivables)</div>
+          <div class="value num" id="kpiDue">Rs 0</div>
+          <div class="sub">گاہکوں سے لینا باقی</div>
+        </div>
+        <div class="kpi stock">
+          <div class="label">کل اسٹاک (Sq. Ft.)</div>
+          <div class="value num" id="kpiStock">0</div>
+          <div class="sub">تمام رولز کا بقایا رقبہ</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">فوری اقدامات</h2>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-primary" data-go="billing">+ نیا آرڈر / بل بنائیں</button>
+          <button class="btn btn-success" data-go="stock">+ نیا رول / اسٹاک ایڈ کریں</button>
+          <button class="btn btn-warning" id="btnQuickDeposit">کیش بینک میں جمع کرائیں</button>
+          <button class="btn btn-outline" data-go="cashbank">کیش و بینک لیجر دیکھیں</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">حالیہ آرڈرز</h2>
+          <button class="btn btn-outline btn-sm" data-go="billing">سب دیکھیں</button>
+        </div>
+        <div id="recentOrders"></div>
+      </div>
+    </section>
+
+    <!-- BILLING -->
+    <section id="view-billing" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">نیا فلیکس / پرنٹنگ بل</h2>
+        </div>
+        <form id="orderForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>گاہک کا نام</label>
+              <input type="text" id="ordCustomer" placeholder="مثلاً طارق ٹریڈرز" required />
+            </div>
+            <div class="field">
+              <label>فون / واٹس ایپ نمبر</label>
+              <input type="text" id="ordPhone" placeholder="0300-1234567" />
+            </div>
+            <div class="field">
+              <label>میڈیا / رول منتخب کریں</label>
+              <select id="ordRoll"></select>
+            </div>
+            <div class="field">
+              <label>یونٹ (فٹ یا انچ)</label>
+              <select id="ordUnit">
+                <option value="ft">فٹ (Feet)</option>
+                <option value="in">انچ (Inches)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>چوڑائی (Width)</label>
+              <input type="number" step="0.01" min="0.1" id="ordW" value="10" required />
+            </div>
+            <div class="field">
+              <label>لمبائی / اونچائی (Height)</label>
+              <input type="number" step="0.01" min="0.1" id="ordH" value="4" required />
+            </div>
+            <div class="field">
+              <label>تعداد (Qty)</label>
+              <input type="number" min="1" id="ordQty" value="1" required />
+            </div>
+            <div class="field">
+              <label>ریٹ فی سکوائر فٹ (Rs)</label>
+              <input type="number" step="0.5" min="0" id="ordRate" value="85" required />
+            </div>
+            <div class="field">
+              <label>فنشنگ چارجز (پکٹ / آئی لیٹ / سٹینڈ)</label>
+              <input type="number" step="1" min="0" id="ordFinish" value="0" />
+            </div>
+            <div class="field">
+              <label>ایڈوانس وصولی کا ذریعہ</label>
+              <select id="ordPayMode">
+                <option value="cash">کیش (Cash in Hand)</option>
+                <option value="bank">بینک (Bank Transfer)</option>
+                <option value="split">ملا ہوا (Cash + Bank)</option>
+              </select>
+            </div>
+            <div class="field" id="cashAdvWrap">
+              <label>ایڈوانس کیش (Rs)</label>
+              <input type="number" min="0" id="ordAdvCash" value="0" />
+            </div>
+            <div class="field" id="bankAdvWrap" style="display:none;">
+              <label>ایڈوانس بینک (Rs)</label>
+              <input type="number" min="0" id="ordAdvBank" value="0" />
+            </div>
+          </div>
+
+          <div class="calc-box">
+            <div>
+              <div class="k">کل سکوائر فٹ</div>
+              <div class="v num" id="calcArea">0.00</div>
+            </div>
+            <div>
+              <div class="k">کل بل (Total)</div>
+              <div class="v num" id="calcTotal">Rs 0</div>
+            </div>
+            <div>
+              <div class="k">بقایا (Balance Due)</div>
+              <div class="v num" id="calcDue">Rs 0</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">آرڈر محفوظ کریں اور اسٹاک کاٹیں</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">تمام آرڈرز و بلز</h2>
+        </div>
+        <div id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- STOCK -->
+    <section id="view-stock" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">نیا رول / اسٹاک ایڈ کریں (Sq. Ft.)</h2>
+        </div>
+        <form id="stockForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>آئٹم / رول کا نام</label>
+              <input type="text" id="stName" placeholder="مثلاً چائنا فلیکس 10ft" required />
+            </div>
+            <div class="field">
+              <label>رول چوڑائی (ft)</label>
+              <input type="number" step="0.1" min="0.5" id="stWidth" value="10" required />
+            </div>
+            <div class="field">
+              <label>رول لمبائی (ft)</label>
+              <input type="number" step="0.1" min="1" id="stLen" value="164" required />
+            </div>
+            <div class="field">
+              <label>ڈیفالٹ سیل ریٹ / Sq.Ft.</label>
+              <input type="number" step="0.5" min="0" id="stRate" value="85" required />
+            </div>
+            <div class="field">
+              <label>خرید قیمت (Rs - اختیاری)</label>
+              <input type="number" min="0" id="stCost" value="0" />
+            </div>
+            <div class="field">
+              <label>ادائیگی کا ذریعہ (اگر خرید درج ہو)</label>
+              <select id="stPayMode">
+                <option value="none">کوئی کیش/بینک کٹوتی نہیں</option>
+                <option value="cash">کیش سے ادا کیا</option>
+                <option value="bank">بینک سے ادا کیا</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-box">
+            <div>
+              <div class="k">شامل ہونے والا رقبہ</div>
+              <div class="v num" id="stPreviewArea">1640.00 sq.ft</div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success" style="width:100%;">اسٹاک میں شامل کریں</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">موجودہ رولز و اسٹاک</h2>
+        </div>
+        <div id="rollsList"></div>
+      </div>
+    </section>
+
+    <!-- CASH & BANK -->
+    <section id="view-cashbank" class="view">
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="kpi cash">
+          <div class="label">پاس موجود کیش (Cash in Hand)</div>
+          <div class="value num" id="cbCash">Rs 0</div>
+          <div class="sub">دکان کے گلے میں نقد</div>
+        </div>
+        <div class="kpi bank">
+          <div class="label">بینک میں جمع رقم (Bank Balance)</div>
+          <div class="value num" id="cbBank">Rs 0</div>
+          <div class="sub">بینک اکاؤنٹ کا بیلنس</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">کیش ↔ بینک ٹرانسفر / خرچہ / ایڈجسٹمنٹ</h2>
+        </div>
+        <form id="cbForm">
+          <div class="form-grid">
+            <div class="field">
+              <label>لین دین کی قسم</label>
+              <select id="cbType">
+                <option value="deposit">کیش بینک میں جمع کرائیں (Cash → Bank)</option>
+                <option value="withdraw">بینک سے کیش نکالیں (Bank → Cash)</option>
+                <option value="expense_cash">خرچہ (کیش سے)</option>
+                <option value="expense_bank">خرچہ (بینک سے)</option>
+                <option value="adjust">اوپننگ / بیلنس ایڈجسٹمنٹ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>رقم (Rs)</label>
+              <input type="number" min="1" id="cbAmount" required />
+            </div>
+            <div class="field" id="cbAdjTargetWrap" style="display:none;">
+              <label>کس کھاتے میں ایڈجسٹ کریں؟</label>
+              <select id="cbAdjTarget">
+                <option value="cash">کیش (Cash)</option>
+                <option value="bank">بینک (Bank)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>تفصیل / نوٹ</label>
+              <input type="text" id="cbNote" placeholder="مثلاً HBL ڈپازٹ، بجلی بل، چائے" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">اینٹری محفوظ کریں</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">کیش و بینک لیجر</h2>
+        </div>
+        <div id="ledgerList"></div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS -->
+    <section id="view-customers" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">گاہکوں کا کھاتہ (بقایا وصولی)</h2>
+        </div>
+        <div id="customersList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" data-tab="dashboard"><span class="ico">📊</span>ڈیش بورڈ</button>
+    <button class="nav-btn" data-tab="billing"><span class="ico">🧾</span>بلنگ</button>
+    <button class="nav-btn" data-tab="stock"><span class="ico">📦</span>اسٹاک</button>
+    <button class="nav-btn" data-tab="cashbank"><span class="ico">🏦</span>کیش/بینک</button>
+    <button class="nav-btn" data-tab="customers"><span class="ico">👥</span>کھاتہ</button>
+  </nav>
+
+  <!-- INVOICE / PAYMENT MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title" id="modalTitle">تفصیل</h3>
+        <button class="btn btn-outline btn-sm" id="modalClose">بند کریں</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "flex_pos_state_v1";
+
+    const defaultState = () => ({
+      cash: 15000,
+      bank: 65000,
+      rolls: [
+        { id: "r1", name: "چائنا فلیکس 10ft", width: 10, remainingSqft: 1640, rate: 85 },
+        { id: "r2", name: "اسٹار فلیکس 8ft", width: 8, remainingSqft: 960, rate: 130 },
+        { id: "r3", name: "ونائل / سٹیکر 5ft", width: 5, remainingSqft: 450, rate: 160 }
+      ],
+      orders: [
+        {
+          id: "INV-1001",
+          customer: "طارق ٹریڈرز",
+          phone: "0300-5551122",
+          rollId: "r1",
+          rollName: "چائنا فلیکس 10ft",
+          unit: "ft",
+          width: 10,
+          height: 4,
+          qty: 1,
+          area: 40,
+          rate: 85,
+          finish: 200,
+          total: 3600,
+          paidCash: 2000,
+          paidBank: 0,
+          due: 1600,
+          createdAt: new Date().toLocaleString("ur-PK")
+        }
+      ],
+      ledger: [
+        { id: "l1", type: "opening", title: "ابتدائی بیلنس", cashDelta: 15000, bankDelta: 65000, at: new Date().toLocaleString("ur-PK") },
+        { id: "l2", type: "order", title: "بل INV-1001 (طارق ٹریڈرز)", cashDelta: 2000, bankDelta: 0, at: new Date().toLocaleString("ur-PK") }
+      ]
+    });
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtRs(n) {
+      return "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + tab);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function computeOrderCalc() {
+      const unit = document.getElementById("ordUnit").value;
+      const w = parseFloat(document.getElementById("ordW").value) || 0;
+      const h = parseFloat(document.getElementById("ordH").value) || 0;
+      const qty = parseInt(document.getElementById("ordQty").value, 10) || 1;
+      const rate = parseFloat(document.getElementById("ordRate").value) || 0;
+      const finish = parseFloat(document.getElementById("ordFinish").value) || 0;
+
+      const baseArea = unit === "in" ? (w * h) / 144 : w * h;
+      const area = +(baseArea * qty).toFixed(2);
+      const total = Math.round(area * rate + finish);
+
+      const mode = document.getElementById("ordPayMode").value;
+      const cashWrap = document.getElementById("cashAdvWrap");
+      const bankWrap = document.getElementById("bankAdvWrap");
+      const advCashEl = document.getElementById("ordAdvCash");
+      const advBankEl = document.getElementById("ordAdvBank");
+
+      if (mode === "cash") {
+        cashWrap.style.display = "block";
+        bankWrap.style.display = "none";
+        advBankEl.value = 0;
+      } else if (mode === "bank") {
+        cashWrap.style.display = "none";
+        bankWrap.style.display = "block";
+        advCashEl.value = 0;
+      } else {
+        cashWrap.style.display = "block";
+        bankWrap.style.display = "block";
+      }
+
+      const paid = (parseFloat(advCashEl.value) || 0) + (parseFloat(advBankEl.value) || 0);
+      const due = Math.max(0, total - paid);
+
+      document.getElementById("calcArea").textContent = area.toFixed(2) + " sq.ft";
+      document.getElementById("calcTotal").textContent = fmtRs(total);
+      document.getElementById("calcDue").textContent = fmtRs(due);
+
+      return { unit, w, h, qty, area, rate, finish, total, paidCash: parseFloat(advCashEl.value) || 0, paidBank: parseFloat(advBankEl.value) || 0, due };
+    }
+
+    function renderAll() {
+      const totalDue = state.orders.reduce((s, o) => s + (o.due || 0), 0);
+      const totalStock = state.rolls.reduce((s, r) => s + (r.remainingSqft || 0), 0);
+
+      document.getElementById("kpiCash").textContent = fmtRs(state.cash);
+      document.getElementById("kpiBank").textContent = fmtRs(state.bank);
+      document.getElementById("kpiDue").textContent = fmtRs(totalDue);
+      document.getElementById("kpiStock").textContent = totalStock.toFixed(1) + " sq.ft";
+
+      document.getElementById("cbCash").textContent = fmtRs(state.cash);
+      document.getElementById("cbBank").textContent = fmtRs(state.bank);
+
+      // Roll dropdown
+      const sel = document.getElementById("ordRoll");
+      const prevVal = sel.value;
+      sel.innerHTML = state.rolls.map(r =>
+        `<option value="${r.id}" data-rate="${r.rate}">${r.name} (باقی: ${r.remainingSqft.toFixed(1)} sq.ft)</option>`
+      ).join("");
+      if (prevVal && state.rolls.some(r => r.id === prevVal)) sel.value = prevVal;
+
+      // Recent orders
+      const recentEl = document.getElementById("recentOrders");
+      const recent = state.orders.slice(0, 4);
+      recentEl.innerHTML = recent.length ? recent.map(orderCardHtml).join("") : `<p style="color:var(--muted)">ابھی کوئی آرڈر درج نہیں ہے۔</p>`;
+
+      // Orders list
+      document.getElementById("ordersList").innerHTML = state.orders.length
+        ? state.orders.map(orderCardHtml).join("")
+        : `<p style="color:var(--muted)">کوئی بل موجود نہیں ہے۔</p>`;
+
+      // Rolls list
+      document.getElementById("rollsList").innerHTML = state.rolls.map(r => `
+        <div class="list-item">
+          <div>
+            <strong>${r.name}</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">
+              چوڑائی: <span class="num">${r.width}ft</span> | ریٹ: <span class="num">${fmtRs(r.rate)}/sq.ft</span>
+            </div>
+          </div>
+          <div style="text-align:left;">
+            <span class="badge ${r.remainingSqft < 150 ? "badge-bad" : "badge-ok"} num">${r.remainingSqft.toFixed(1)} sq.ft</span>
+          </div>
+        </div>
+      `).join("");
+
+      // Ledger
+      document.getElementById("ledgerList").innerHTML = state.ledger.slice(0, 30).map(l => `
+        <div class="list-item">
+          <div>
+            <strong>${l.title}</strong>
+            <div style="font-size:0.76rem;color:var(--muted);">${l.at}</div>
+          </div>
+          <div style="text-align:left;font-size:0.82rem;">
+            ${l.cashDelta ? `<span class="badge ${l.cashDelta > 0 ? "badge-ok" : "badge-bad"} num">Cash ${l.cashDelta > 0 ? "+" : ""}${l.cashDelta}</span> ` : ""}
+            ${l.bankDelta ? `<span class="badge ${l.bankDelta > 0 ? "badge-info" : "badge-warn"} num">Bank ${l.bankDelta > 0 ? "+" : ""}${l.bankDelta}</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      // Customers dues
+      const map = new Map();
+      state.orders.forEach(o => {
+        const key = o.customer.trim();
+        const cur = map.get(key) || { customer: key, phone: o.phone || "", total: 0, due: 0 };
+        cur.total += o.total;
+        cur.due += o.due;
+        if (o.phone) cur.phone = o.phone;
+        map.set(key, cur);
+      });
+      const custs = [...map.values()].sort((a, b) => b.due - a.due);
+      document.getElementById("customersList").innerHTML = custs.length ? custs.map(c => `
+        <div class="list-item">
+          <div>
+            <strong>${c.customer}</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">${c.phone || "فون درج نہیں"} | کل کاروبار: <span class="num">${fmtRs(c.total)}</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge ${c.due > 0 ? "badge-warn" : "badge-ok"} num">بقایا: ${fmtRs(c.due)}</span>
+            ${c.due > 0 ? `<button class="btn btn-success btn-sm" data-pay-customer="${encodeURIComponent(c.customer)}">وصول کریں</button>` : ""}
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--muted)">کوئی گاہک ریکارڈ موجود نہیں ہے۔</p>`;
+
+      computeOrderCalc();
+    }
+
+    function orderCardHtml(o) {
+      return `
+        <div class="list-item">
+          <div>
+            <strong>${o.id} — ${o.customer}</strong>
+            <div style="font-size:0.8rem;color:var(--muted);">
+              ${o.rollName} | <span class="num">${o.area} sq.ft</span> × <span class="num">${fmtRs(o.rate)}</span> + فنشنگ <span class="num">${fmtRs(o.finish)}</span>
+            </div>
+            <div style="font-size:0.78rem;margin-top:2px;">
+              کل: <strong class="num">${fmtRs(o.total)}</strong> |
+              وصول: <span class="num">${fmtRs((o.paidCash || 0) + (o.paidBank || 0))}</span> |
+              <span class="badge ${o.due > 0 ? "badge-warn" : "badge-ok"} num">بقایا: ${fmtRs(o.due)}</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" data-invoice="${o.id}">انوائس</button>
+            ${o.due > 0 ? `<button class="btn btn-success btn-sm" data-pay-order="${o.id}">وصولی</button>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function openPaymentModal(orderId, customerName = null) {
+      const targetOrder = orderId
+        ? state.orders.find(o => o.id === orderId)
+        : state.orders.find(o => o.customer === customerName && o.due > 0);
+      if (!targetOrder) return;
+
+      openModal("بقایا وصولی", `
+        <p><strong>${targetOrder.customer}</strong> (${targetOrder.id}) — بقایا: <strong class="num">${fmtRs(targetOrder.due)}</strong></p>
+        <div class="field" style="margin-bottom:10px;">
+          <label>وصول ہونے والی رقم (Rs)</label>
+          <input type="number" id="payAmt" max="${targetOrder.due}" min="1" value="${targetOrder.due}" />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label>ذریعہ</label>
+          <select id="payVia">
+            <option value="cash">کیش (Cash in Hand)</option>
+            <option value="bank">بینک (Bank Transfer)</option>
+          </select>
+        </div>
+        <button class="btn btn-success" style="width:100%;" id="confirmPayBtn">وصولی درج کریں</button>
+      `);
+
+      document.getElementById("confirmPayBtn").addEventListener("click", () => {
+        const amt = Math.min(targetOrder.due, parseFloat(document.getElementById("payAmt").value) || 0);
+        const via = document.getElementById("payVia").value;
+        if (amt <= 0) return toast("درست رقم درج کریں");
+
+        targetOrder.due -= amt;
+        if (via === "cash") {
+          targetOrder.paidCash = (targetOrder.paidCash || 0) + amt;
+          state.cash += amt;
+          state.ledger.unshift({ id: "l" + Date.now(), type: "pay", title: `وصولی ${targetOrder.id} (${targetOrder.customer})`, cashDelta: amt, bankDelta: 0, at: new Date().toLocaleString("ur-PK") });
+        } else {
+          targetOrder.paidBank = (targetOrder.paidBank || 0) + amt;
+          state.bank += amt;
+          state.ledger.unshift({ id: "l" + Date.now(), type: "pay", title: `وصولی ${targetOrder.id} (${targetOrder.customer})`, cashDelta: 0, bankDelta: amt, at: new Date().toLocaleString("ur-PK") });
+        }
+        saveState();
+        closeModal();
+        renderAll();
+        toast("بقایا وصول ہو گیا");
+      });
+    }
+
+    function openInvoiceModal(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o) return;
+      const text = `بل: ${o.id}\nگاہک: ${o.customer}\nآئٹم: ${o.rollName}\nرقبہ: ${o.area} sq.ft\nکل بل: Rs ${o.total}\nوصول: Rs ${(o.paidCash||0)+(o.paidBank||0)}\nبقایا: Rs ${o.due}`;
+      openModal("انوائس " + o.id, `
+        <div class="invoice-box">
+          <div><strong>گاہک:</strong> ${o.customer} (${o.phone || "-"})</div>
+          <div><strong>آئٹم:</strong> ${o.rollName}</div>
+          <div><strong>سائز:</strong> <span class="num">${o.width} × ${o.height} ${o.unit}</span> × <span class="num">${o.qty}</span> = <strong class="num">${o.area} sq.ft</strong></div>
+          <div><strong>ریٹ:</strong> <span class="num">${fmtRs(o.rate)}/sq.ft</span> | <strong>فنشنگ:</strong> <span class="num">${fmtRs(o.finish)}</span></div>
+          <hr style="border:none;border-top:1px solid #cbd5e1;margin:8px 0;" />
+          <div><strong>کل بل:</strong> <span class="num">${fmtRs(o.total)}</span></div>
+          <div><strong>وصول شدہ:</strong> <span class="num">${fmtRs((o.paidCash||0)+(o.paidBank||0))}</span></div>
+          <div><strong>بقایا:</strong> <span class="num">${fmtRs(o.due)}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn btn-primary" style="flex:1;" id="copyInvBtn">ٹیکسٹ کاپی کریں</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="window.print()">پرنٹ</button>
+        </div>
+      `);
+      document.getElementById("copyInvBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(text);
+        toast("انوائس کاپی ہو گئی");
+      });
+    }
+
+    // Event bindings
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.addEventListener("click", e => {
+      const go = e.target.closest("[data-go]");
+      if (go) return switchTab(go.dataset.go);
+
+      const inv = e.target.closest("[data-invoice]");
+      if (inv) return openInvoiceModal(inv.dataset.invoice);
+
+      const po = e.target.closest("[data-pay-order]");
+      if (po) return openPaymentModal(po.dataset.payOrder);
+
+      const pc = e.target.closest("[data-pay-customer]");
+      if (pc) return openPaymentModal(null, decodeURIComponent(pc.dataset.payCustomer));
+    });
+
+    ["ordUnit", "ordW", "ordH", "ordQty", "ordRate", "ordFinish", "ordPayMode", "ordAdvCash", "ordAdvBank"].forEach(id => {
+      document.getElementById(id).addEventListener("input", computeOrderCalc);
+      document.getElementById(id).addEventListener("change", computeOrderCalc);
+    });
+
+    document.getElementById("ordRoll").addEventListener("change", e => {
+      const roll = state.rolls.find(r => r.id === e.target.value);
+      if (roll) {
+        document.getElementById("ordRate").value = roll.rate;
+        computeOrderCalc();
+      }
+    });
+
+    document.getElementById("orderForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const customer = document.getElementById("ordCustomer").value.trim();
+      const phone = document.getElementById("ordPhone").value.trim();
+      const rollId = document.getElementById("ordRoll").value;
+      const roll = state.rolls.find(r => r.id === rollId);
+      if (!roll) return toast("براہ کرم رول منتخب کریں");
+
+      const calc = computeOrderCalc();
+      if (calc.area > roll.remainingSqft) {
+        return toast(`رول میں صرف ${roll.remainingSqft.toFixed(1)} sq.ft باقی ہے`);
+      }
+
+      roll.remainingSqft = +(roll.remainingSqft - calc.area).toFixed(2);
+      const id = "INV-" + (1001 + state.orders.length);
+
+      const order = {
+        id, customer, phone, rollId, rollName: roll.name,
+        unit: calc.unit, width: calc.w, height: calc.h, qty: calc.qty,
+        area: calc.area, rate: calc.rate, finish: calc.finish,
+        total: calc.total, paidCash: calc.paidCash, paidBank: calc.paidBank, due: calc.due,
+        createdAt: new Date().toLocaleString("ur-PK")
+      };
+
+      state.orders.unshift(order);
+      state.cash += calc.paidCash;
+      state.bank += calc.paidBank;
+
+      if (calc.paidCash || calc.paidBank) {
+        state.ledger.unshift({
+          id: "l" + Date.now(),
+          type: "order",
+          title: `بل ${id} (${customer})`,
+          cashDelta: calc.paidCash,
+          bankDelta: calc.paidBank,
+          at: new Date().toLocaleString("ur-PK")
+        });
+      }
+
+      saveState();
+      e.target.reset();
+      document.getElementById("ordW").value = 10;
+      document.getElementById("ordH").value = 4;
+      document.getElementById("ordQty").value = 1;
+      document.getElementById("ordRate").value = roll.rate;
+      document.getElementById("ordFinish").value = 0;
+      document.getElementById("ordAdvCash").value = 0;
+      document.getElementById("ordAdvBank").value = 0;
+      renderAll();
+      toast(`بل ${id} محفوظ ہو گیا اور اسٹاک کم ہو گیا`);
+    });
+
+    // Stock form preview & submit
+    function updateStockPreview() {
+      const w = parseFloat(document.getElementById("stWidth").value) || 0;
+      const l = parseFloat(document.getElementById("stLen").value) || 0;
+      document.getElementById("stPreviewArea").textContent = (w * l).toFixed(2) + " sq.ft";
+    }
+    ["stWidth", "stLen"].forEach(id => document.getElementById(id).addEventListener("input", updateStockPreview));
+
+    document.getElementById("stockForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("stName").value.trim();
+      const width = parseFloat(document.getElementById("stWidth").value) || 0;
+      const len = parseFloat(document.getElementById("stLen").value) || 0;
+      const rate = parseFloat(document.getElementById("stRate").value) || 0;
+      const cost = parseFloat(document.getElementById("stCost").value) || 0;
+      const payMode = document.getElementById("stPayMode").value;
+      const area = +(width * len).toFixed(2);
+
+      state.rolls.unshift({ id: "r" + Date.now(), name, width, remainingSqft: area, rate });
+
+      if (cost > 0 && payMode !== "none") {
+        if (payMode === "cash") {
+          state.cash -= cost;
+          state.ledger.unshift({ id: "l" + Date.now(), type: "purchase", title: `خرید اسٹاک: ${name}`, cashDelta: -cost, bankDelta: 0, at: new Date().toLocaleString("ur-PK") });
+        } else {
+          state.bank -= cost;
+          state.ledger.unshift({ id: "l" + Date.now(), type: "purchase", title: `خرید اسٹاک: ${name}`, cashDelta: 0, bankDelta: -cost, at: new Date().toLocaleString("ur-PK") });
+        }
+      }
+
+      saveState();
+      e.target.reset();
+      updateStockPreview();
+      renderAll();
+      toast(`${area} sq.ft اسٹاک شامل ہو گیا`);
+    });
+
+    // Cash & Bank form
+    document.getElementById("cbType").addEventListener("change", e => {
+      document.getElementById("cbAdjTargetWrap").style.display = e.target.value === "adjust" ? "block" : "none";
+    });
+
+    document.getElementById("cbForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const type = document.getElementById("cbType").value;
+      const amt = parseFloat(document.getElementById("cbAmount").value) || 0;
+      const note = document.getElementById("cbNote").value.trim();
+      if (amt <= 0) return toast("درست رقم درج کریں");
+
+      let cashDelta = 0, bankDelta = 0, title = note || type;
+      if (type === "deposit") {
+        cashDelta = -amt; bankDelta = amt; title = note || "کیش بینک میں جمع کرایا";
+      } else if (type === "withdraw") {
+        cashDelta = amt; bankDelta = -amt; title = note || "بینک سے کیش نکالا";
+      } else if (type === "expense_cash") {
+        cashDelta = -amt; title = note || "کیش خرچہ";
+      } else if (type === "expense_bank") {
+        bankDelta = -amt; title = note || "بینک خرچہ";
+      } else if (type === "adjust") {
+        const target = document.getElementById("cbAdjTarget").value;
+        if (target === "cash") cashDelta = amt; else bankDelta = amt;
+        title = note || "بیلنس ایڈجسٹمنٹ";
+      }
+
+      state.cash += cashDelta;
+      state.bank += bankDelta;
+      state.ledger.unshift({ id: "l" + Date.now(), type, title, cashDelta, bankDelta, at: new Date().toLocaleString("ur-PK") });
+      saveState();
+      e.target.reset();
+      renderAll();
+      toast("اینٹری محفوظ ہو گئی");
+    });
+
+    document.getElementById("btnQuickDeposit").addEventListener("click", () => {
+      switchTab("cashbank");
+      document.getElementById("cbType").value = "deposit";
+      document.getElementById("cbAdjTargetWrap").style.display = "none";
+      document.getElementById("cbAmount").focus();
+    });
+
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    // Export / Import / Reset
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "flex-pos-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("بیک اپ ڈاؤن لوڈ ہو گیا");
+    });
+
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...defaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          renderAll();
+          toast("ڈیٹا ری اسٹور ہو گیا");
+        } catch {
+          toast("غلط JSON فائل");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("کیا آپ تمام ڈیٹا ری سیٹ کر کے ڈیفالٹ پر لانا چاہتے ہیں؟")) return;
+      state = defaultState();
+      saveState();
+      renderAll();
+      toast("ڈیٹا ری سیٹ ہو گیا");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
+"""
+
+with open("flex-printing-pos-app.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Saved flex-printing-pos-app.html successfully.")
+

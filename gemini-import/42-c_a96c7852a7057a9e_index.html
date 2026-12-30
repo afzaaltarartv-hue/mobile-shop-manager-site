@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v19.5 · مستحکم)</title>
+  <meta name="theme-color" content="#0f766e" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #eef4f6;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --teal: #0f766e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, var(--bg-app) 45%, #f8fafc 100%);
+      color: var(--ink);
+      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .num { font-family: 'Inter', sans-serif; direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+    .card {
+      background: var(--surface);
+      border: 1px solid #e2e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+    }
+    .field {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.65rem 0.85rem;
+      border-radius: 0.9rem;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .hdr-btn {
+      min-height: 38px;
+      padding: 0.42rem 0.72rem;
+      border-radius: 0.85rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .hdr-btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 1rem;
+      min-height: 48px;
+      padding: 0.7rem 1rem;
+      box-shadow: 0 10px 22px -8px rgba(13, 148, 136, 0.42);
+      transition: transform 0.12s ease;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-touch {
+      min-height: 46px;
+      padding: 0.65rem 0.9rem;
+      border-radius: 1rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-touch:active { transform: scale(0.98); }
+    .kpi-tile { position: relative; overflow: hidden; }
+    .kpi-tile::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      top: 14%;
+      bottom: 14%;
+      width: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.8;
+    }
+    .kpi-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.2rem;
+      min-height: 58px;
+      padding: 0.45rem 0.25rem;
+      border-radius: 0.95rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      transition: all 0.14s ease;
+    }
+    .nav-tile.active {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      border-color: #0f766e;
+      box-shadow: 0 8px 18px -8px rgba(15, 118, 110, 0.45);
+    }
+    .sidebar-tab.active {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -8px rgba(15, 118, 110, 0.35);
+    }
+    .bottom-safe { padding-bottom: calc(9.8rem + env(safe-area-inset-bottom, 0px)); }
+    .bottom-nav { padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 0px)); }
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      #invoiceModal { display: flex !important; position: static !important; background: #ffffff !important; padding: 0 !important; }
+      #invoiceSheet { box-shadow: none !important; border: none !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bottom-safe lg:pb-8">
+
+  <!-- Non-blocking Global Error Banner -->
+  <div id="globalErr" class="no-print hidden fixed top-20 inset-x-3 z-[90] max-w-2xl mx-auto rounded-2xl bg-rose-900 text-white px-4 py-3 text-xs font-bold shadow-xl flex items-center justify-between gap-2">
+    <span id="globalErrText">خرابی پیش آئی</span>
+    <button type="button" id="closeGlobalErr" class="px-2 py-0.5 rounded bg-white/15">✕</button>
+  </div>
+
+  <!-- Login Gate -->
+  <section id="loginGate" class="min-h-screen w-full flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-teal-700 to-teal-900 text-white flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+        </div>
+        <h1 class="text-xl font-extrabold text-slate-900">فلیکس پرنٹنگ شاپ POS</h1>
+        <p class="text-xs text-slate-500">ایڈمن یا مینیجر اکاؤنٹ سے لاگ ان کریں (v19.5 · مستحکم)</p>
+      </div>
+
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">یوزر نام</label>
+          <input id="loginUser" type="text" value="admin" class="field num" required />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">PIN / پاس ورڈ</label>
+          <input id="loginPin" type="password" inputmode="numeric" placeholder="••••" class="field num" required />
+        </div>
+        <p id="loginErr" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="btn-primary w-full text-sm">لاگ ان کریں</button>
+      </form>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" id="demoAdminBtn" class="btn-touch text-xs bg-slate-900 text-white">ایڈمن (admin / 1234)</button>
+        <button type="button" id="demoManagerBtn" class="btn-touch text-xs bg-teal-50 text-teal-900 border border-teal-200">مینیجر (manager / 5678)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- App Shell -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col">
+    <!-- Sticky RTL Header -->
+    <header class="no-print sticky top-0 z-30 px-2.5 sm:px-3 pt-2.5">
+      <div class="relative overflow-hidden max-w-7xl mx-auto px-2.5 sm:px-3.5 py-2.5 rounded-2xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <span class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-teal-600 via-emerald-500 to-indigo-600"></span>
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-700 to-teal-900 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h1 id="shopNameHeader" class="text-xs sm:text-base font-extrabold text-slate-900 truncate">فلیکس پرنٹنگ شاپ</h1>
+              <span id="roleBadge" class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-bold shrink-0 whitespace-nowrap">ایڈمن</span>
+            </div>
+            <p class="text-[10px] text-teal-800/80 font-semibold truncate num">v19.5 · مستحکم</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+          <button type="button" id="btnHeaderLogin" class="hdr-btn bg-teal-700 hover:bg-teal-800 text-white">ایڈمن / تبدیل</button>
+          <button type="button" id="btnQuickBackup" class="hdr-btn bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">بیک اپ</button>
+          <button type="button" id="btnOpenSettings" class="hdr-btn bg-white hover:bg-slate-50 text-slate-700 border border-slate-300">سیٹنگز</button>
+          <button type="button" id="btnLogout" class="hdr-btn bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">لاگ آؤٹ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl w-full mx-auto flex-1 flex gap-5 px-3 sm:px-3.5 pt-4">
+      <!-- Desktop Sidebar -->
+      <aside class="no-print hidden lg:block w-60 shrink-0">
+        <div class="card p-3 space-y-1.5 sticky top-24">
+          <button type="button" data-tab="dashboard" class="sidebar-tab active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-right">📊 ڈیش بورڈ</button>
+          <button type="button" data-tab="billing" class="sidebar-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">🧾 نیا بل / بلنگ</button>
+          <button type="button" data-tab="stock" class="sidebar-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">📦 اسٹاک و وینڈرز</button>
+          <button type="button" data-tab="cashbank" class="sidebar-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">🏦 کیش و بینک</button>
+          <button type="button" data-tab="khata" class="sidebar-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">👥 کھاتہ و وینڈر</button>
+          <button type="button" data-tab="reports" class="sidebar-tab w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">📈 رپورٹس</button>
+        </div>
+      </aside>
+
+      <main class="flex-1 min-w-0 space-y-4">
+        <!-- 1. DASHBOARD -->
+        <section id="panel-dashboard" class="app-panel space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card kpi-tile p-3.5 sm:p-4 text-emerald-600 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">موجودہ کیش</p>
+              <p id="kpiCash" class="kpi-val text-base sm:text-xl font-extrabold text-emerald-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-indigo-600 min-w-0">
+              <p id="kpiBankLabel" class="text-xs text-slate-500 font-semibold truncate">بینک بیلنس</p>
+              <p id="kpiBank" class="kpi-val text-base sm:text-xl font-extrabold text-indigo-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-amber-500 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">کسٹمر بقایا</p>
+              <p id="kpiReceivables" class="kpi-val text-base sm:text-xl font-extrabold text-amber-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card kpi-tile p-3.5 sm:p-4 text-teal-600 min-w-0">
+              <p class="text-xs text-slate-500 font-semibold truncate">اسٹاک مالیت</p>
+              <p id="kpiStockValue" class="kpi-val text-base sm:text-xl font-extrabold text-teal-800 num mt-1">Rs. 0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="dashNewBillBtn" class="btn-primary text-sm">🧾 نیا بل بنائیں</button>
+            <button type="button" id="dashAddStockBtn" class="btn-touch bg-slate-900 text-white text-sm">📦 اسٹاک ایڈ کریں</button>
+            <button type="button" id="dashReportsBtn" class="btn-touch col-span-2 sm:col-span-1 bg-indigo-700 text-white text-sm">📈 رپورٹس دیکھیں</button>
+          </div>
+
+          <div class="card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-slate-900">کم اسٹاک الرٹس</h2>
+              <span id="lowStockBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold num">0</span>
+            </div>
+            <div id="lowStockContainer" class="space-y-2"></div>
+          </div>
+
+          <div class="card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-extrabold text-slate-900">حالیہ بلز</h2>
+              <button type="button" id="dashAllOrdersBtn" class="text-xs font-bold text-teal-700">سب دیکھیں ←</button>
+            </div>
+            <div id="recentOrdersContainer" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 2. BILLING -->
+        <section id="panel-billing" class="app-panel hidden space-y-4">
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">گاہک کی تفصیل</h2>
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer">
+                  <input id="walkInToggle" type="checkbox" class="rounded accent-teal-700" />
+                  <span>واک ان کسٹمر</span>
+                </label>
+                <button type="button" id="btnOpenNewCustomer" class="text-xs font-extrabold px-3 py-1.5 rounded-xl bg-teal-50 text-teal-900 border border-teal-200">+ نیا کسٹمر</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">گاہک کا نام *</label>
+                <input id="billCustomer" list="customerDatalist" type="text" placeholder="نام لکھیں یا منتخب کریں" class="field" />
+                <datalist id="customerDatalist"></datalist>
+                <p id="billCustomerDueHint" class="text-[11px] text-amber-700 font-bold mt-1 hidden"></p>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">فون / واٹس ایپ</label>
+                <input id="billPhone" type="tel" placeholder="0300-1234567" class="field num" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">سیل آئٹم / فارمولا رقبہ</h2>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" id="unitFtBtn" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white">فٹ (ft)</button>
+                <button type="button" id="unitInBtn" class="px-3 py-1.5 rounded-lg text-slate-700">انچ (÷144)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">میٹریل</label>
+                <select id="billMaterial" class="field"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">تفصیل (اختیاری)</label>
+                <input id="billCustomLabel" type="text" placeholder="مثلاً: بینر / بورڈ / اسٹیکر" class="field" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label id="lblWidth" class="block text-xs font-bold text-slate-700 mb-1">چوڑائی (ft)</label>
+                <input id="billWidth" type="number" step="0.01" min="0" inputmode="decimal" class="field num" />
+              </div>
+              <div>
+                <label id="lblHeight" class="block text-xs font-bold text-slate-700 mb-1">لمبائی (ft)</label>
+                <input id="billHeight" type="number" step="0.01" min="0" inputmode="decimal" class="field num" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">تعداد</label>
+                <input id="billQty" type="number" min="1" value="1" inputmode="numeric" class="field num" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقبہ فارمولا (+, -, ×, /, قوسین)</label>
+                <div class="flex gap-1.5">
+                  <input id="billFormula" type="text" inputmode="decimal" placeholder="مثلاً: 2+2+2+2 یا (10*4)+(6*3)" class="field num flex-1" />
+                  <button type="button" id="btnApplyFormula" class="btn-touch bg-slate-900 text-white text-xs px-3.5 shrink-0">حساب</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقبہ (Sq.Ft)</label>
+                <input id="billArea" type="number" step="0.01" min="0" inputmode="decimal" class="field num font-extrabold text-teal-900" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ریٹ / Sq.Ft</label>
+                <input id="billRate" type="number" min="0" step="1" inputmode="numeric" class="field num" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">رقم (Rs.)</label>
+                <input id="billAmount" type="number" min="0" step="1" inputmode="numeric" class="field num font-extrabold" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-600">
+              <span>اسٹاک: <strong id="liveStockText" class="num text-slate-900">0.00 sq.ft</strong></span>
+              <span>قطار میں سیلیں: <strong id="queueCountText" class="num text-teal-800">0</strong></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" id="btnNextSale" class="btn-touch bg-indigo-700 text-white text-sm">
+                ➕ سیل محفوظ کریں اور اگلی سیل
+              </button>
+              <button type="button" id="btnAddDraftItem" class="btn-touch bg-slate-900 text-white text-sm">
+                بل میں شامل کریں
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-sale queue & Save -->
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">سیل قطار (بل کی آئٹمز)</h3>
+            <div id="draftItemsList" class="space-y-2"></div>
+
+            <div class="border-t border-slate-200 pt-3 space-y-1.5 text-sm">
+              <div class="flex justify-between">
+                <span class="text-slate-600">کل رقبہ:</span>
+                <span id="sumSqft" class="font-bold num">0.00 sq.ft</span>
+              </div>
+              <div class="flex justify-between text-base font-extrabold">
+                <span>کل بل:</span>
+                <span id="sumTotal" class="num text-teal-700">Rs. 0</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-paymode="CASH" class="paymode-btn btn-touch text-xs bg-emerald-700 text-white">کیش</button>
+              <button type="button" data-paymode="BANK" class="paymode-btn btn-touch text-xs bg-slate-100 text-slate-800">بینک</button>
+              <button type="button" data-paymode="SPLIT" class="paymode-btn btn-touch text-xs bg-slate-100 text-slate-800">دونوں</button>
+            </div>
+
+            <div id="payBoxCash">
+              <label class="block text-xs font-bold text-slate-700 mb-1">کیش ایڈوانس (Rs.)</label>
+              <input id="advCash" type="number" min="0" value="0" inputmode="numeric" class="field num" />
+            </div>
+            <div id="payBoxBank" class="hidden">
+              <label id="lblAdvBank" class="block text-xs font-bold text-slate-700 mb-1">بینک ایڈوانس (Rs.)</label>
+              <input id="advBank" type="number" min="0" value="0" inputmode="numeric" class="field num" />
+            </div>
+            <div id="payBoxSplit" class="hidden grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">کیش حصہ</label>
+                <input id="splitCash" type="number" min="0" value="0" inputmode="numeric" class="field num" />
+              </div>
+              <div>
+                <label id="lblSplitBank" class="block text-xs font-bold text-slate-700 mb-1">بینک حصہ</label>
+                <input id="splitBank" type="number" min="0" value="0" inputmode="numeric" class="field num" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm font-extrabold">
+              <span class="text-amber-900">بقایا:</span>
+              <span id="sumBalance" class="num text-amber-800">Rs. 0</span>
+            </div>
+
+            <input id="billNote" type="text" placeholder="نوٹ (اختیاری)" class="field" />
+            <button type="button" id="btnSaveOrder" class="btn-primary w-full text-sm">بل محفوظ کریں اور اسٹاک کاٹیں</button>
+          </div>
+        </section>
+
+        <!-- 3. STOCK & VENDORS -->
+        <section id="panel-stock" class="app-panel hidden space-y-4">
+          <div class="card p-4 space-y-3">
+            <h2 class="text-base font-extrabold text-slate-900">اسٹاک میں مال ایڈ کریں</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">میٹریل</label>
+                <select id="stockMaterialSel" class="field"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">وینڈر (اختیاری)</label>
+                <select id="stockVendorSel" class="field"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">طریقہ</label>
+                <select id="stockModeSel" class="field">
+                  <option value="direct">براہِ راست Sq.Ft</option>
+                  <option value="roll">رول (W × L × Qty)</option>
+                </select>
+              </div>
+            </div>
+            <div id="stockDirectWrap">
+              <label class="block text-xs font-bold text-slate-700 mb-1">مقدار (Sq.Ft)</label>
+              <input id="stockDirectSqft" type="number" step="0.01" min="0" inputmode="decimal" class="field num" />
+            </div>
+            <div id="stockRollWrap" class="hidden grid grid-cols-3 gap-2.5">
+              <input id="rollW" type="number" step="0.01" min="0" placeholder="چوڑائی ft" class="field num" />
+              <input id="rollL" type="number" step="0.01" min="0" placeholder="لمبائی ft" class="field num" />
+              <input id="rollQty" type="number" min="1" value="1" placeholder="رولز" class="field num" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="stockCost" type="number" min="0" inputmode="numeric" placeholder="خرید لاگت (Rs.)" class="field num" />
+              <input id="stockNote" type="text" placeholder="بل / ریفرنس نوٹ" class="field" />
+            </div>
+            <button type="button" id="btnAddStock" class="btn-primary w-full text-sm">+ اسٹاک ایڈ کریں</button>
+          </div>
+
+          <div class="card p-4 space-y-3">
+            <h3 class="text-sm font-extrabold text-slate-900">نیا میٹریل شامل کریں</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="newMatName" type="text" placeholder="میٹریل کا نام" class="field" />
+              <input id="newMatRate" type="number" min="1" inputmode="numeric" placeholder="ریٹ / Sq.Ft" class="field num" />
+              <select id="newMatVendorSel" class="field"></select>
+            </div>
+            <button type="button" id="btnAddMaterial" class="btn-touch w-full bg-teal-50 text-teal-900 border border-teal-300 text-sm">نیا میٹریل محفوظ کریں</button>
+          </div>
+
+          <div class="card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">موجودہ اسٹاک</h3>
+            <div id="stockMaterialsList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 4. CASH & SINGLE BANK -->
+        <section id="panel-cashbank" class="app-panel hidden space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="card p-4 border-r-4 border-r-emerald-600">
+              <p class="text-xs text-slate-500 font-semibold">کیش بیلنس</p>
+              <p id="cbCashVal" class="text-xl font-extrabold text-emerald-700 num mt-1">Rs. 0</p>
+            </div>
+            <div class="card p-4 border-r-4 border-r-indigo-600">
+              <p id="cbBankLabel" class="text-xs text-slate-500 font-semibold">بینک بیلنس</p>
+              <p id="cbBankVal" class="text-xl font-extrabold text-indigo-700 num mt-1">Rs. 0</p>
+            </div>
+          </div>
+
+          <div id="bankDepositCard" class="card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-extrabold text-slate-900">کیش سے واحد بینک میں جمع</h2>
+              <span id="singleBankBadge" class="text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 font-bold border border-indigo-200">Meezan Bank</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="depositAmount" type="number" min="1" inputmode="numeric" placeholder="رقم (Rs.)" class="field num" />
+              <input id="depositRef" type="text" placeholder="سلپ / ریفرنس" class="field" />
+            </div>
+            <button type="button" id="btnDepositToBank" class="btn-primary w-full text-sm">بینک میں جمع کریں</button>
+          </div>
+
+          <div class="card p-4 space-y-2.5">
+            <h3 class="text-sm font-extrabold text-slate-900">لیجر ہسٹری</h3>
+            <div id="cbLedgerList" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- 5. KHATA & VENDORS -->
+        <section id="panel-khata" class="app-panel hidden space-y-4">
+          <div class="flex gap-2">
+            <button type="button" id="khataTabCustomers" class="btn-touch flex-1 text-xs bg-teal-700 text-white">کسٹمر کھاتہ</button>
+            <button type="button" id="khataTabVendors" class="btn-touch flex-1 text-xs bg-slate-100 text-slate-800">وینڈر کھاتہ</button>
+          </div>
+
+          <div id="khataCustomersWrap" class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">کسٹمر لیجر</h2>
+              <div class="flex gap-2 flex-1 sm:flex-initial">
+                <input id="khataSearch" type="search" placeholder="تلاش کریں..." class="field sm:w-52" />
+                <button type="button" id="btnKhataNewCustomer" class="btn-touch text-xs bg-teal-700 text-white shrink-0">+ کسٹمر</button>
+              </div>
+            </div>
+            <div id="customerLedgerCards" class="space-y-2.5"></div>
+          </div>
+
+          <div id="khataVendorsWrap" class="hidden card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">وینڈر کھاتہ</h2>
+              <button type="button" id="btnOpenNewVendor" class="btn-touch text-xs bg-slate-900 text-white">+ نیا وینڈر</button>
+            </div>
+            <div id="vendorLedgerCards" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- 6. REPORTS -->
+        <section id="panel-reports" class="app-panel hidden space-y-4">
+          <div class="card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-base font-extrabold text-slate-900">رپورٹس</h2>
+              <div class="flex gap-2">
+                <button type="button" id="btnExportReportCsv" class="btn-touch text-xs bg-slate-900 text-white px-3.5">CSV</button>
+                <button type="button" id="btnPrintReport" class="btn-touch text-xs border border-slate-300 bg-white text-slate-800 px-3.5">پرنٹ</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" data-repmode="daily" class="repmode-btn btn-touch text-xs bg-teal-700 text-white">روزانہ سیل</button>
+              <button type="button" data-repmode="customer" class="repmode-btn btn-touch text-xs bg-slate-100 text-slate-800">کسٹمر بقایا</button>
+              <button type="button" data-repmode="vendor" class="repmode-btn btn-touch text-xs bg-slate-100 text-slate-800">وینڈر بقایا</button>
+              <button type="button" data-repmode="stock" class="repmode-btn btn-touch text-xs bg-slate-100 text-slate-800">اسٹاک رپورٹ</button>
+            </div>
+
+            <div id="repDailyControls" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">تاریخ</label>
+                <input id="repDailyDate" type="date" class="field num" />
+              </div>
+              <div class="flex items-end">
+                <button type="button" id="btnRepToday" class="btn-touch w-full bg-slate-100 text-slate-800 text-xs">آج کی سیل</button>
+              </div>
+            </div>
+
+            <div id="repCustomerControls" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">کسٹمر منتخب کریں</label>
+              <select id="repCustomerSel" class="field"></select>
+            </div>
+
+            <div id="repVendorControls" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">وینڈر منتخب کریں</label>
+              <select id="repVendorSel" class="field"></select>
+            </div>
+
+            <div id="repStockControls" class="hidden grid grid-cols-2 gap-2.5">
+              <select id="repStockSel" class="field"></select>
+              <label class="inline-flex items-center gap-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3">
+                <input id="repStockLowOnly" type="checkbox" class="accent-rose-600" />
+                <span>صرف کم اسٹاک</span>
+              </label>
+            </div>
+
+            <div id="repSummaryCards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+          </div>
+
+          <div id="reportBody" class="card p-4 space-y-2.5"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile 2-Row Bottom Navigation -->
+    <nav class="no-print bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200 px-2.5 pt-2">
+      <div class="max-w-xl mx-auto grid grid-cols-3 gap-1.5">
+        <button type="button" data-tab="dashboard" class="nav-tile active"><span>📊</span><span>ہوم</span></button>
+        <button type="button" data-tab="billing" class="nav-tile"><span>🧾</span><span>نیا بل</span></button>
+        <button type="button" data-tab="stock" class="nav-tile"><span>📦</span><span>اسٹاک</span></button>
+        <button type="button" data-tab="cashbank" class="nav-tile"><span>🏦</span><span>بینک</span></button>
+        <button type="button" data-tab="khata" class="nav-tile"><span>👥</span><span>کھاتہ</span></button>
+        <button type="button" data-tab="reports" class="nav-tile"><span>📈</span><span>رپورٹس</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Login / Role Switch Modal -->
+  <div id="loginModal" class="no-print fixed inset-0 z-[75] hidden bg-slate-950/65 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">ایڈمن / مینیجر لاگ ان</h3>
+        <button type="button" id="closeLoginModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <form id="modalLoginForm" class="space-y-3">
+        <input id="modalLoginUser" type="text" placeholder="admin یا manager" class="field num" required />
+        <input id="modalLoginPin" type="password" inputmode="numeric" placeholder="PIN" class="field num" required />
+        <p id="modalLoginErr" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+        <button type="submit" class="btn-primary w-full text-sm">رول تبدیل کریں</button>
+      </form>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="modalDemoAdminBtn" class="btn-touch text-xs bg-slate-900 text-white">ایڈمن (1234)</button>
+        <button type="button" id="modalDemoManagerBtn" class="btn-touch text-xs bg-teal-50 text-teal-900 border border-teal-200">مینیجر (5678)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Customer Modal -->
+  <div id="customerModal" class="no-print fixed inset-0 z-[70] hidden bg-slate-950/60 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-3 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">نیا کسٹمر / اوپننگ بقایا</h3>
+        <button type="button" id="closeCustomerModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <input id="custName" type="text" placeholder="کسٹمر کا نام *" class="field" />
+      <input id="custPhone" type="tel" placeholder="فون / واٹس ایپ" class="field num" />
+      <input id="custOpening" type="number" min="0" value="0" inputmode="numeric" placeholder="پہلے سے بقایا (Rs.)" class="field num" />
+      <input id="custNote" type="text" placeholder="نوٹ / پتہ" class="field" />
+      <button type="button" id="btnSaveCustomer" class="btn-primary w-full text-sm">کسٹمر محفوظ کریں</button>
+    </div>
+  </div>
+
+  <!-- New Vendor Modal -->
+  <div id="vendorModal" class="no-print fixed inset-0 z-[70] hidden bg-slate-950/60 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-3 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">نیا وینڈر</h3>
+        <button type="button" id="closeVendorModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <input id="vendName" type="text" placeholder="وینڈر کا نام *" class="field" />
+      <input id="vendPhone" type="tel" placeholder="فون نمبر" class="field num" />
+      <input id="vendOpening" type="number" min="0" value="0" inputmode="numeric" placeholder="ابتدائی بقایا (Rs.)" class="field num" />
+      <button type="button" id="btnSaveVendor" class="btn-primary w-full text-sm">وینڈر محفوظ کریں</button>
+    </div>
+  </div>
+
+  <!-- Edit Material Modal (Admin Only) -->
+  <div id="editMatModal" class="no-print fixed inset-0 z-[70] hidden bg-slate-950/60 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-3 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">میٹریل ترمیم (ایڈمن)</h3>
+        <button type="button" id="closeEditMatModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <input id="editMatId" type="hidden" />
+      <input id="editMatName" type="text" placeholder="نام" class="field" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="editMatRate" type="number" min="0" placeholder="ریٹ / Sq.Ft" class="field num" />
+        <input id="editMatSqft" type="number" step="0.01" min="0" placeholder="اسٹاک Sq.Ft" class="field num" />
+      </div>
+      <input id="editMatLow" type="number" min="0" placeholder="کم اسٹاک الرٹ" class="field num" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnSaveEditMat" class="btn-primary text-sm">محفوظ کریں</button>
+        <button type="button" id="btnDeleteMat" class="btn-touch bg-rose-600 text-white text-sm">حذف کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inline Action Modal (replaces prompt/confirm) -->
+  <div id="actionModal" class="no-print fixed inset-0 z-[72] hidden bg-slate-950/60 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-md p-5 space-y-3 my-auto">
+      <h3 id="actionTitle" class="text-base font-extrabold text-slate-900">وصولی / ادائیگی</h3>
+      <p id="actionSubtitle" class="text-xs text-slate-600"></p>
+      <input id="actionAmount" type="number" min="1" inputmode="numeric" class="field num" />
+      <select id="actionMethod" class="field">
+        <option value="CASH">کیش (Cash)</option>
+        <option value="BANK">بینک (Single Bank)</option>
+      </select>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="btnConfirmAction" class="btn-primary text-sm">تصدیق کریں</button>
+        <button type="button" id="btnCancelAction" class="btn-touch border border-slate-300 text-slate-700 text-sm">منسوخ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Smart Backup Modal -->
+  <div id="settingsModal" class="no-print fixed inset-0 z-[70] hidden bg-slate-950/60 p-4 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-lg p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">سیٹنگز اور اسمارٹ بیک اپ</h3>
+        <button type="button" id="closeSettingsModal" class="text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="cfgShopName" type="text" placeholder="دکان کا نام" class="field" />
+        <input id="cfgBankName" type="text" placeholder="واحد بینک کا نام" class="field" />
+        <input id="cfgBankAcc" type="text" placeholder="اکاؤنٹ / IBAN" class="field num" />
+        <button type="button" id="btnSaveSettings" class="btn-primary w-full text-sm">سیٹنگز محفوظ کریں</button>
+      </div>
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btnDownloadBackup" class="btn-touch text-xs bg-slate-900 text-white">محفوظ کریں</button>
+          <button type="button" id="btnShareBackup" class="btn-touch text-xs bg-teal-700 text-white">شیئر کریں</button>
+          <label class="btn-touch text-xs border border-slate-300 bg-white text-slate-800 flex items-center justify-center cursor-pointer">
+            ریسٹور
+            <input id="restoreBackupInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Invoice Modal -->
+  <div id="invoiceModal" class="fixed inset-0 z-[75] hidden bg-slate-950/65 p-4 flex items-center justify-center overflow-y-auto">
+    <div id="invoiceSheet" class="card w-full max-w-lg p-5 space-y-4 my-auto">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="invShopName" class="text-lg font-extrabold text-slate-900">فلیکس پرنٹنگ شاپ</h3>
+          <p id="invMeta" class="text-xs text-slate-500 num"></p>
+        </div>
+        <button type="button" id="closeInvoiceModal" class="no-print text-slate-500 font-bold text-lg">✕</button>
+      </div>
+      <div id="invBody" class="space-y-2 text-xs"></div>
+      <div class="no-print grid grid-cols-3 gap-2">
+        <button type="button" onclick="window.print()" class="btn-touch bg-slate-900 text-white text-xs">پرنٹ</button>
+        <button type="button" id="btnShareWaInv" class="btn-touch bg-emerald-600 text-white text-xs">WhatsApp</button>
+        <button type="button" id="btnCloseInv" class="btn-touch border border-slate-300 text-slate-700 text-xs">بند</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="no-print fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[95] hidden bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+  (() => {
+    const STORAGE_KEY = 'flex_pos_tailwind_v19_5_stable';
+    const LEGACY_KEYS = ['flex_pos_tailwind_v19_stable', 'flex_pos_tailwind_v18_stable', 'flex_pos_tailwind_v14_clean'];
+    const ROLE_KEY = 'flex_pos_v19_5_role';
+    const USERS = {
+      admin: { role: 'admin', pin: '1234', label: 'ایڈمن' },
+      manager: { role: 'manager', pin: '5678', label: 'مینیجر' }
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtRs = (n) => 'Rs. ' + Math.round(Number(n || 0)).toLocaleString('en-US');
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function showGlobalErr(msg) {
+      const box = byId('globalErr');
+      if (!box) return;
+      byId('globalErrText').textContent = msg || 'خرابی پیش آئی';
+      box.classList.remove('hidden');
+    }
+
+    window.addEventListener('error', (e) => showGlobalErr(e.message || 'اسکرپٹ خرابی'));
+    window.addEventListener('unhandledrejection', (e) => showGlobalErr(String(e.reason || 'Promise خرابی')));
+    byId('closeGlobalErr')?.addEventListener('click', () => byId('globalErr').classList.add('hidden'));
+
+    const defaultState = () => ({
+      settings: { shopName: 'فلیکس پرنٹنگ شاپ', bankName: 'Meezan Bank', bankAccount: '' },
+      cash: 15000,
+      bank: 65000,
+      materials: [
+        { id: 'm1', name: 'چائنا فلیکس 10ft', rate: 85, sqft: 1640, lowAlert: 250, vendorId: 'v1' },
+        { id: 'm2', name: 'اسٹار فلیکس 8ft', rate: 130, sqft: 960, lowAlert: 150, vendorId: 'v1' },
+        { id: 'm3', name: 'پینا فلیکس / وینائل', rate: 160, sqft: 520, lowAlert: 100, vendorId: 'v1' }
+      ],
+      customers: [],
+      vendors: [
+        { id: 'v1', name: 'الفتح سپلائرز', phone: '0300-0000000', openingDue: 0, balance: 0, history: [] }
+      ],
+      orders: [],
+      ledger: [
+        { id: 'l1', date: todayStr(), type: 'INIT', label: 'ابتدائی کیش و بینک', cashDelta: 15000, bankDelta: 65000 }
+      ]
+    });
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) { raw = old; break; }
+          }
+        }
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const d = defaultState();
+        return {
+          ...d,
+          ...p,
+          settings: { ...d.settings, ...(p.settings || {}) },
+          materials: Array.isArray(p.materials) && p.materials.length ? p.materials : d.materials,
+          customers: Array.isArray(p.customers) ? p.customers : [],
+          vendors: Array.isArray(p.vendors) && p.vendors.length ? p.vendors : d.vendors,
+          orders: Array.isArray(p.orders) ? p.orders : [],
+          ledger: Array.isArray(p.ledger) ? p.ledger : d.ledger
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let sessionRole = null;
+    try {
+      const r = sessionStorage.getItem(ROLE_KEY);
+      if (r === 'admin' || r === 'manager') sessionRole = r;
+    } catch {}
+
+    let unitMode = 'ft';
+    let payMode = 'CASH';
+    let repMode = 'daily';
+    let draftItems = [];
+    let saleCounter = 1;
+    let activeInvoiceId = null;
+    let pendingAction = null;
+
+    const isAdmin = () => sessionRole === 'admin';
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(msg) {
+      const el = byId('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // Safe formula evaluator (+, -, *, x, ×, /, parentheses)
+    function evalFormula(expr) {
+      const cleaned = String(expr || '').replace(/[×xX]/g, '*').replace(/=/g, '').trim();
+      if (!cleaned) return null;
+      if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) return null;
+      try {
+        const fn = new Function(`"use strict"; return (${cleaned});`);
+        const val = fn();
+        if (typeof val !== 'number' || !Number.isFinite(val)) return null;
+        return +Math.max(0, val).toFixed(2);
+      } catch {
+        return null;
+      }
+    }
+
+    function syncAuthUI() {
+      const gate = byId('loginGate');
+      const shell = byId('appShell');
+      if (!sessionRole) {
+        gate.classList.remove('hidden');
+        shell.classList.add('hidden');
+        return;
+      }
+      gate.classList.add('hidden');
+      shell.classList.remove('hidden');
+      byId('roleBadge').textContent = isAdmin() ? 'ایڈمن' : 'مینیجر';
+      byId('btnHeaderLogin').textContent = isAdmin() ? 'رول تبدیل' : 'ایڈمن / تبدیل';
+      byId('bankDepositCard').classList.toggle('hidden', !isAdmin());
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.app-panel').forEach(p => p.classList.add('hidden'));
+      byId('panel-' + tab)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-tile').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.sidebar-tab').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('active', active);
+        b.classList.toggle('text-slate-700', !active);
+      });
+      renderAll();
+    }
+
+    function ensureCustomerRecord(name, phone = '') {
+      const clean = (name || '').trim();
+      if (!clean) return null;
+      let c = state.customers.find(x => x.name.toLowerCase() === clean.toLowerCase());
+      if (!c) {
+        c = { id: 'c' + Date.now() + Math.random().toString(36).slice(2, 5), name: clean, phone: phone.trim(), openingDue: 0, note: '' };
+        state.customers.push(c);
+      } else if (phone && !c.phone) {
+        c.phone = phone.trim();
+      }
+      return c;
+    }
+
+    function getCustomerSummary(cust) {
+      const orders = state.orders.filter(o => o.customer.toLowerCase() === cust.name.toLowerCase());
+      const billsTotal = orders.reduce((s, o) => s + (o.total || 0), 0);
+      const billsPaid = orders.reduce((s, o) => s + (o.paidTotal || 0), 0);
+      const billsDue = orders.reduce((s, o) => s + (o.balance || 0), 0);
+      const opening = Number(cust.openingDue || 0);
+      return { orders, billsTotal, billsPaid, billsDue, opening, totalDue: opening + billsDue };
+    }
+
+    function buildWhatsAppLedgerText(cust) {
+      const sum = getCustomerSummary(cust);
+      const lines = [
+        `*${state.settings.shopName}* — کسٹمر لیجر`,
+        `گاہک: ${cust.name}`,
+        cust.openingDue ? `پہلے سے بقایا: ${fmtRs(cust.openingDue)}` : null,
+        `کل بل: ${fmtRs(sum.billsTotal)}`,
+        `وصول شدہ: ${fmtRs(sum.billsPaid)}`,
+        `*موجودہ بقایا: ${fmtRs(sum.totalDue)}*`
+      ].filter(Boolean);
+      if (sum.totalDue > 0 && state.settings.bankName) {
+        lines.push(`بینک: ${state.settings.bankName}${state.settings.bankAccount ? ' (' + state.settings.bankAccount + ')' : ''}`);
+      }
+      return lines.join('\n');
+    }
+
+    function openWhatsApp(phone, text) {
+      let digits = (phone || '').replace(/[^0-9]/g, '');
+      if (digits.startsWith('0')) digits = '92' + digits.slice(1);
+      const url = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function getAdvanceValues() {
+      if (payMode === 'CASH') return { cash: Math.max(0, parseFloat(byId('advCash').value) || 0), bank: 0 };
+      if (payMode === 'BANK') return { cash: 0, bank: Math.max(0, parseFloat(byId('advBank').value) || 0) };
+      return {
+        cash: Math.max(0, parseFloat(byId('splitCash').value) || 0),
+        bank: Math.max(0, parseFloat(byId('splitBank').value) || 0)
+      };
+    }
+
+    function updateBillingFromDims() {
+      const w = parseFloat(byId('billWidth').value) || 0;
+      const h = parseFloat(byId('billHeight').value) || 0;
+      const qty = Math.max(1, parseInt(byId('billQty').value, 10) || 1);
+      if (w > 0 && h > 0) {
+        const div = unitMode === 'in' ? 144 : 1;
+        byId('billArea').value = ((w * h * qty) / div).toFixed(2);
+      }
+      updateBillingAmount();
+    }
+
+    function updateBillingAmount() {
+      const area = parseFloat(byId('billArea').value) || 0;
+      const rate = parseFloat(byId('billRate').value) || 0;
+      byId('billAmount').value = Math.round(area * rate);
+      renderBillingSummary();
+    }
+
+    function renderBillingSummary() {
+      const mat = state.materials.find(m => m.id === byId('billMaterial').value);
+      byId('liveStockText').textContent = (mat ? mat.sqft.toFixed(2) : '0.00') + ' sq.ft';
+      byId('queueCountText').textContent = String(draftItems.length);
+
+      byId('draftItemsList').innerHTML = draftItems.length
+        ? draftItems.map((it, idx) => `
+          <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-900 truncate">${escapeHtml(it.saleTag || '')} ${escapeHtml(it.label)}</p>
+              <p class="text-slate-500 num">${it.formula ? escapeHtml(it.formula) + ' → ' : ''}${it.area.toFixed(2)} sq.ft × ${fmtRs(it.rate)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <strong class="num">${fmtRs(it.subtotal)}</strong>
+              <button type="button" data-rm-draft="${idx}" class="text-rose-600 font-bold px-1.5">✕</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-slate-400">ابھی کوئی سیل قطار میں نہیں ہے۔</p>';
+
+      const sumSqft = draftItems.reduce((s, i) => s + i.area, 0);
+      const sumTotal = draftItems.reduce((s, i) => s + i.subtotal, 0);
+      const adv = getAdvanceValues();
+      byId('sumSqft').textContent = sumSqft.toFixed(2) + ' sq.ft';
+      byId('sumTotal').textContent = fmtRs(sumTotal);
+      byId('sumBalance').textContent = fmtRs(Math.max(0, sumTotal - adv.cash - adv.bank));
+    }
+
+    function addCurrentItemToQueue(nextSale) {
+      const mat = state.materials.find(m => m.id === byId('billMaterial').value);
+      if (!mat) return toast('میٹریل منتخب کریں');
+      const area = parseFloat(byId('billArea').value) || 0;
+      const rate = parseFloat(byId('billRate').value) || 0;
+      const subtotal = parseFloat(byId('billAmount').value) || Math.round(area * rate);
+      if (area <= 0 && subtotal <= 0) return toast('رقبہ یا رقم درج کریں');
+
+      const formula = byId('billFormula').value.trim();
+      const label = byId('billCustomLabel').value.trim() || mat.name;
+      const saleTag = `سیل #${saleCounter}`;
+      draftItems.push({
+        matId: mat.id,
+        label,
+        formula,
+        area: +area.toFixed(2),
+        rate,
+        subtotal: Math.round(subtotal),
+        saleTag
+      });
+      saleCounter += 1;
+
+      byId('billFormula').value = '';
+      byId('billCustomLabel').value = '';
+      byId('billWidth').value = '';
+      byId('billHeight').value = '';
+      byId('billArea').value = '';
+      byId('billAmount').value = '0';
+      renderBillingSummary();
+      toast(nextSale ? `${saleTag} محفوظ — اگلی سیل تیار` : `${saleTag} بل میں شامل`);
+      if (nextSale) byId('billFormula').focus();
+    }
+
+    function renderAll() {
+      const bankLabel = `بینک (${state.settings.bankName || 'Bank'})`;
+      byId('shopNameHeader').textContent = state.settings.shopName;
+      byId('invShopName').textContent = state.settings.shopName;
+      byId('kpiBankLabel').textContent = bankLabel;
+      byId('cbBankLabel').textContent = bankLabel;
+      byId('singleBankBadge').textContent = state.settings.bankName;
+      byId('lblAdvBank').textContent = `${state.settings.bankName} ایڈوانس (Rs.)`;
+      byId('lblSplitBank').textContent = `${state.settings.bankName} حصہ`;
+
+      const custDue = state.customers.reduce((s, c) => s + getCustomerSummary(c).totalDue, 0);
+      const stockVal = state.materials.reduce((s, m) => s + (m.sqft || 0) * (m.rate || 0), 0);
+      byId('kpiCash').textContent = fmtRs(state.cash);
+      byId('kpiBank').textContent = fmtRs(state.bank);
+      byId('kpiReceivables').textContent = fmtRs(custDue);
+      byId('kpiStockValue').textContent = fmtRs(stockVal);
+      byId('cbCashVal').textContent = fmtRs(state.cash);
+      byId('cbBankVal').textContent = fmtRs(state.bank);
+
+      // Low stock
+      const low = state.materials.filter(m => m.sqft <= (m.lowAlert ?? 150));
+      byId('lowStockBadge').textContent = String(low.length);
+      byId('lowStockContainer').innerHTML = low.length
+        ? low.map(m => `<div class="flex justify-between rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs"><span class="font-bold text-rose-900">${escapeHtml(m.name)}</span><span class="num font-extrabold text-rose-700">${m.sqft.toFixed(1)} sq.ft</span></div>`).join('')
+        : '<p class="text-xs text-emerald-700 font-semibold">اسٹاک تسلی بخش ہے۔</p>';
+
+      // Recent orders
+      byId('recentOrdersContainer').innerHTML = state.orders.length
+        ? state.orders.slice(0, 5).map(o => `
+          <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <div><strong class="text-slate-900">${escapeHtml(o.customer)}</strong> <span class="num text-slate-500">${escapeHtml(o.id)}</span></div>
+            <div class="flex items-center gap-2">
+              <span class="num font-bold">${fmtRs(o.total)}</span>
+              <button type="button" data-open-inv="${escapeHtml(o.id)}" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold">بل</button>
+            </div>
+          </div>
+        `).join('')
+        : '<p class="text-xs text-slate-400">ابھی کوئی بل نہیں۔</p>';
+
+      // Dropdowns
+      const matOpts = state.materials.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${m.sqft.toFixed(0)} sq.ft)</option>`).join('');
+      const prevMat = byId('billMaterial').value;
+      byId('billMaterial').innerHTML = matOpts;
+      byId('stockMaterialSel').innerHTML = matOpts;
+      if (prevMat && state.materials.some(m => m.id === prevMat)) byId('billMaterial').value = prevMat;
+      const curMat = state.materials.find(m => m.id === byId('billMaterial').value) || state.materials[0];
+      if (curMat && !byId('billRate').dataset.edited) byId('billRate').value = curMat.rate;
+
+      const vendOpts = `<option value="">— وینڈر (اختیاری) —</option>` + state.vendors.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`).join('');
+      byId('stockVendorSel').innerHTML = vendOpts;
+      byId('newMatVendorSel').innerHTML = vendOpts;
+
+      byId('customerDatalist').innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.name)}"></option>`).join('');
+
+      // Stock cards (Admin edit/delete)
+      byId('stockMaterialsList').innerHTML = state.materials.map(m => `
+        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs">
+          <div>
+            <p class="font-extrabold text-slate-900">${escapeHtml(m.name)}</p>
+            <p class="text-slate-500 num">ریٹ: ${fmtRs(m.rate)} / sq.ft</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-900 font-extrabold num">${m.sqft.toFixed(1)} sq.ft</span>
+            ${isAdmin() ? `<button type="button" data-edit-mat="${escapeHtml(m.id)}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">ترمیم</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // Ledger
+      byId('cbLedgerList').innerHTML = state.ledger.slice(0, 25).map(l => `
+        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs">
+          <div><p class="font-bold">${escapeHtml(l.label)}</p><p class="text-slate-500 num">${escapeHtml(l.date)}</p></div>
+          <div class="num font-bold">${l.cashDelta ? `Cash ${l.cashDelta > 0 ? '+' : ''}${l.cashDelta} ` : ''}${l.bankDelta ? `Bank ${l.bankDelta > 0 ? '+' : ''}${l.bankDelta}` : ''}</div>
+        </div>
+      `).join('');
+
+      // Customer ledger cards
+      const q = (byId('khataSearch').value || '').trim().toLowerCase();
+      const custs = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q));
+      byId('customerLedgerCards').innerHTML = custs.length
+        ? custs.map(c => {
+          const sum = getCustomerSummary(c);
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div>
+                <p class="font-extrabold text-sm text-slate-900">${escapeHtml(c.name)} <span class="text-slate-500 font-normal num">${escapeHtml(c.phone || '')}</span></p>
+                <p class="text-slate-600 num mt-0.5">اوپننگ: ${fmtRs(sum.opening)} | کل بل: ${fmtRs(sum.billsTotal)} | <strong class="text-amber-700">بقایا: ${fmtRs(sum.totalDue)}</strong></p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${sum.totalDue > 0 ? `<button type="button" data-collect-cust="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">وصولی</button>` : ''}
+                <button type="button" data-wa-cust="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg bg-green-600 text-white font-bold">WhatsApp لیجر</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-xs text-slate-400">کوئی کسٹمر نہیں۔</p>';
+
+      // Vendor ledger cards
+      byId('vendorLedgerCards').innerHTML = state.vendors.map(v => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-extrabold text-sm text-slate-900">${escapeHtml(v.name)} <span class="text-slate-500 font-normal num">${escapeHtml(v.phone || '')}</span></p>
+            <p class="text-slate-600 num mt-0.5">واجب الادا بقایا: <strong class="text-rose-700">${fmtRs(v.balance)}</strong></p>
+          </div>
+          ${v.balance > 0 && isAdmin() ? `<button type="button" data-pay-vendor="${escapeHtml(v.id)}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">ادائیگی</button>` : ''}
+        </div>
+      `).join('');
+
+      renderReports();
+      renderBillingSummary();
+    }
+
+    function renderReports() {
+      const summary = byId('repSummaryCards');
+      const body = byId('reportBody');
+      if (repMode === 'daily') {
+        const d = byId('repDailyDate').value || todayStr();
+        const list = state.orders.filter(o => o.date === d);
+        const sales = list.reduce((s, o) => s + o.total, 0);
+        const due = list.reduce((s, o) => s + o.balance, 0);
+        const sqft = list.reduce((s, o) => s + o.totalSqft, 0);
+        summary.innerHTML = `
+          <div class="rounded-xl bg-teal-50 p-3"><p class="text-[11px] font-bold">سیلز</p><p class="text-base font-extrabold num">${fmtRs(sales)}</p></div>
+          <div class="rounded-xl bg-emerald-50 p-3"><p class="text-[11px] font-bold">وصولی</p><p class="text-base font-extrabold num">${fmtRs(sales - due)}</p></div>
+          <div class="rounded-xl bg-amber-50 p-3"><p class="text-[11px] font-bold">بقایا</p><p class="text-base font-extrabold num">${fmtRs(due)}</p></div>
+          <div class="rounded-xl bg-indigo-50 p-3"><p class="text-[11px] font-bold">رقبہ</p><p class="text-base font-extrabold num">${sqft.toFixed(1)}</p></div>
+        `;
+        body.innerHTML = list.length ? list.map(o => `<div class="flex justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"><span><strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.customer)}</span><span class="num font-bold">${fmtRs(o.total)}</span></div>`).join('') : '<p class="text-xs text-slate-400">اس دن کی کوئی سیل نہیں۔</p>';
+      } else if (repMode === 'customer') {
+        const sel = byId('repCustomerSel');
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">تمام کسٹمرز (سب)</option>` + state.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        if (prev) sel.value = prev;
+        const list = sel.value === 'ALL' ? state.customers : state.customers.filter(c => c.id === sel.value);
+        const totalDue = list.reduce((s, c) => s + getCustomerSummary(c).totalDue, 0);
+        summary.innerHTML = `<div class="col-span-2 sm:col-span-4 rounded-xl bg-amber-50 p-3"><p class="text-xs font-bold">کل کسٹمر بقایا</p><p class="text-lg font-extrabold num">${fmtRs(totalDue)}</p></div>`;
+        body.innerHTML = list.map(c => {
+          const sum = getCustomerSummary(c);
+          return `<div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"><div><strong>${escapeHtml(c.name)}</strong> <span class="num text-amber-700 font-bold">بقایا: ${fmtRs(sum.totalDue)}</span></div><button type="button" data-wa-cust="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded-lg bg-green-600 text-white font-bold">WhatsApp</button></div>`;
+        }).join('') || '<p class="text-xs text-slate-400">کوئی کسٹمر نہیں۔</p>';
+      } else if (repMode === 'vendor') {
+        const sel = byId('repVendorSel');
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">تمام وینڈرز (سب)</option>` + state.vendors.map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`).join('');
+        if (prev) sel.value = prev;
+        const list = sel.value === 'ALL' ? state.vendors : state.vendors.filter(v => v.id === sel.value);
+        const totalDue = list.reduce((s, v) => s + (v.balance || 0), 0);
+        summary.innerHTML = `<div class="col-span-2 sm:col-span-4 rounded-xl bg-rose-50 p-3"><p class="text-xs font-bold">کل وینڈر بقایا</p><p class="text-lg font-extrabold num">${fmtRs(totalDue)}</p></div>`;
+        body.innerHTML = list.map(v => `<div class="flex justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"><strong>${escapeHtml(v.name)}</strong><span class="num font-bold text-rose-700">${fmtRs(v.balance)}</span></div>`).join('');
+      } else {
+        const sel = byId('repStockSel');
+        const prev = sel.value;
+        sel.innerHTML = `<option value="ALL">تمام میٹریل</option>` + state.materials.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        if (prev) sel.value = prev;
+        const lowOnly = byId('repStockLowOnly').checked;
+        const list = state.materials.filter(m => (sel.value === 'ALL' || m.id === sel.value) && (!lowOnly || m.sqft <= (m.lowAlert ?? 150)));
+        const val = list.reduce((s, m) => s + m.sqft * m.rate, 0);
+        summary.innerHTML = `<div class="col-span-2 sm:col-span-4 rounded-xl bg-teal-50 p-3"><p class="text-xs font-bold">اسٹاک مالیت</p><p class="text-lg font-extrabold num">${fmtRs(val)}</p></div>`;
+        body.innerHTML = list.map(m => `<div class="flex justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"><strong>${escapeHtml(m.name)}</strong><span class="num font-bold">${m.sqft.toFixed(1)} sq.ft · ${fmtRs(m.sqft * m.rate)}</span></div>`).join('');
+      }
+    }
+
+    function openActionModal(opts) {
+      pendingAction = opts;
+      byId('actionTitle').textContent = opts.title;
+      byId('actionSubtitle').textContent = opts.subtitle;
+      byId('actionAmount').value = String(opts.defaultAmount || 0);
+      byId('actionModal').classList.remove('hidden');
+    }
+
+    // Auth events
+    function doLogin(user, pin, errEl, onOk) {
+      const acc = USERS[String(user || '').trim().toLowerCase()];
+      if (!acc || acc.pin !== String(pin || '').trim()) {
+        errEl.textContent = 'غلط یوزر نام یا PIN (admin/1234 یا manager/5678)';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      sessionRole = acc.role;
+      try { sessionStorage.setItem(ROLE_KEY, sessionRole); } catch {}
+      onOk?.();
+      syncAuthUI();
+      toast(`${acc.label} لاگ ان فعال`);
+    }
+
+    byId('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      doLogin(byId('loginUser').value, byId('loginPin').value, byId('loginErr'));
+    });
+    byId('demoAdminBtn').addEventListener('click', () => { byId('loginUser').value = 'admin'; byId('loginPin').value = '1234'; byId('loginForm').requestSubmit(); });
+    byId('demoManagerBtn').addEventListener('click', () => { byId('loginUser').value = 'manager'; byId('loginPin').value = '5678'; byId('loginForm').requestSubmit(); });
+
+    byId('btnHeaderLogin').addEventListener('click', () => {
+      byId('modalLoginUser').value = isAdmin() ? 'manager' : 'admin';
+      byId('modalLoginPin').value = '';
+      byId('modalLoginErr').classList.add('hidden');
+      byId('loginModal').classList.remove('hidden');
+    });
+    byId('closeLoginModal').addEventListener('click', () => byId('loginModal').classList.add('hidden'));
+    byId('modalLoginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      doLogin(byId('modalLoginUser').value, byId('modalLoginPin').value, byId('modalLoginErr'), () => byId('loginModal').classList.add('hidden'));
+    });
+    byId('modalDemoAdminBtn').addEventListener('click', () => { byId('modalLoginUser').value = 'admin'; byId('modalLoginPin').value = '1234'; byId('modalLoginForm').requestSubmit(); });
+    byId('modalDemoManagerBtn').addEventListener('click', () => { byId('modalLoginUser').value = 'manager'; byId('modalLoginPin').value = '5678'; byId('modalLoginForm').requestSubmit(); });
+
+    byId('btnLogout').addEventListener('click', () => {
+      sessionRole = null;
+      try { sessionStorage.removeItem(ROLE_KEY); } catch {}
+      syncAuthUI();
+    });
+
+    // Tabs & shortcuts
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    byId('dashNewBillBtn').addEventListener('click', () => switchTab('billing'));
+    byId('dashAddStockBtn').addEventListener('click', () => switchTab('stock'));
+    byId('dashReportsBtn').addEventListener('click', () => switchTab('reports'));
+    byId('dashAllOrdersBtn').addEventListener('click', () => switchTab('khata'));
+
+    // Walk-in & Customer lookup
+    byId('walkInToggle').addEventListener('change', e => {
+      if (e.target.checked) {
+        byId('billCustomer').value = 'واک ان کسٹمر';
+        byId('billCustomerDueHint').classList.add('hidden');
+      } else if (byId('billCustomer').value === 'واک ان کسٹمر') {
+        byId('billCustomer').value = '';
+      }
+    });
+    byId('billCustomer').addEventListener('input', () => {
+      const c = state.customers.find(x => x.name.toLowerCase() === byId('billCustomer').value.trim().toLowerCase());
+      const hint = byId('billCustomerDueHint');
+      if (c) {
+        if (c.phone && !byId('billPhone').value) byId('billPhone').value = c.phone;
+        const due = getCustomerSummary(c).totalDue;
+        hint.textContent = `سابقہ بقایا: ${fmtRs(due)}`;
+        hint.classList.toggle('hidden', due <= 0);
+      } else {
+        hint.classList.add('hidden');
+      }
+    });
+
+    // Formula & Billing
+    byId('unitFtBtn').addEventListener('click', () => { unitMode = 'ft'; byId('unitFtBtn').className = 'px-3 py-1.5 rounded-lg bg-teal-700 text-white'; byId('unitInBtn').className = 'px-3 py-1.5 rounded-lg text-slate-700'; updateBillingFromDims(); });
+    byId('unitInBtn').addEventListener('click', () => { unitMode = 'in'; byId('unitInBtn').className = 'px-3 py-1.5 rounded-lg bg-teal-700 text-white'; byId('unitFtBtn').className = 'px-3 py-1.5 rounded-lg text-slate-700'; updateBillingFromDims(); });
+    byId('billMaterial').addEventListener('change', () => {
+      const m = state.materials.find(x => x.id === byId('billMaterial').value);
+      if (m) { byId('billRate').value = m.rate; delete byId('billRate').dataset.edited; }
+      updateBillingAmount();
+    });
+    byId('billRate').addEventListener('input', e => { e.target.dataset.edited = '1'; updateBillingAmount(); });
+    ['billWidth', 'billHeight', 'billQty'].forEach(id => byId(id).addEventListener('input', updateBillingFromDims));
+    byId('billArea').addEventListener('input', updateBillingAmount);
+    byId('billFormula').addEventListener('input', () => {
+      const res = evalFormula(byId('billFormula').value);
+      if (res !== null) { byId('billArea').value = res.toFixed(2); updateBillingAmount(); }
+    });
+    byId('btnApplyFormula').addEventListener('click', () => {
+      const res = evalFormula(byId('billFormula').value);
+      if (res === null) return toast('درست فارمولا لکھیں');
+      byId('billArea').value = res.toFixed(2);
+      updateBillingAmount();
+    });
+    ['advCash', 'advBank', 'splitCash', 'splitBank'].forEach(id => byId(id).addEventListener('input', renderBillingSummary));
+    document.querySelectorAll('.paymode-btn').forEach(b => b.addEventListener('click', () => {
+      payMode = b.dataset.paymode;
+      document.querySelectorAll('.paymode-btn').forEach(x => x.className = 'paymode-btn btn-touch text-xs ' + (x.dataset.paymode === payMode ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-800'));
+      byId('payBoxCash').classList.toggle('hidden', payMode !== 'CASH');
+      byId('payBoxBank').classList.toggle('hidden', payMode !== 'BANK');
+      byId('payBoxSplit').classList.toggle('hidden', payMode !== 'SPLIT');
+      renderBillingSummary();
+    }));
+
+    byId('btnNextSale').addEventListener('click', () => addCurrentItemToQueue(true));
+    byId('btnAddDraftItem').addEventListener('click', () => addCurrentItemToQueue(false));
+
+    byId('btnSaveOrder').addEventListener('click', () => {
+      if (!draftItems.length) {
+        const area = parseFloat(byId('billArea').value) || 0;
+        const amt = parseFloat(byId('billAmount').value) || 0;
+        if (area > 0 || amt > 0) addCurrentItemToQueue(false);
+      }
+      if (!draftItems.length) return toast('کم از کم ایک سیل شامل کریں');
+      const customer = byId('billCustomer').value.trim() || 'واک ان کسٹمر';
+      const phone = byId('billPhone').value.trim();
+
+      for (const it of draftItems) {
+        const mat = state.materials.find(m => m.id === it.matId);
+        if (!mat || mat.sqft < it.area) return toast(`اسٹاک ناکافی: ${it.label}`);
+      }
+      draftItems.forEach(it => {
+        const mat = state.materials.find(m => m.id === it.matId);
+        mat.sqft = +(mat.sqft - it.area).toFixed(2);
+      });
+
+      const totalSqft = draftItems.reduce((s, i) => s + i.area, 0);
+      const total = draftItems.reduce((s, i) => s + i.subtotal, 0);
+      const adv = getAdvanceValues();
+      const paidTotal = adv.cash + adv.bank;
+      const balance = Math.max(0, total - paidTotal);
+      const order = {
+        id: 'INV-' + (1001 + state.orders.length),
+        date: todayStr(),
+        customer,
+        phone,
+        status: 'Ready',
+        note: byId('billNote').value.trim(),
+        items: [...draftItems],
+        totalSqft,
+        total,
+        paidTotal,
+        balance
+      };
+      state.orders.unshift(order);
+      if (customer !== 'واک ان کسٹمر') ensureCustomerRecord(customer, phone);
+      state.cash += adv.cash;
+      state.bank += adv.bank;
+      if (paidTotal > 0) {
+        state.ledger.unshift({ id: 'l' + Date.now(), date: order.date, type: 'SALE', label: `بل ${order.id} — ${customer}`, cashDelta: adv.cash, bankDelta: adv.bank });
+      }
+      saveState();
+      draftItems = [];
+      saleCounter = 1;
+      byId('billCustomer').value = '';
+      byId('billPhone').value = '';
+      byId('billNote').value = '';
+      byId('walkInToggle').checked = false;
+      byId('advCash').value = '0';
+      byId('advBank').value = '0';
+      byId('splitCash').value = '0';
+      byId('splitBank').value = '0';
+      renderAll();
+      openInvoice(order.id);
+      toast('بل محفوظ ہو گیا');
+    });
+
+    // Stock & Vendors
+    byId('stockModeSel').addEventListener('change', e => {
+      const roll = e.target.value === 'roll';
+      byId('stockDirectWrap').classList.toggle('hidden', roll);
+      byId('stockRollWrap').classList.toggle('hidden', !roll);
+    });
+    byId('btnAddStock').addEventListener('click', () => {
+      const mat = state.materials.find(m => m.id === byId('stockMaterialSel').value);
+      if (!mat) return;
+      let addSqft = 0;
+      if (byId('stockModeSel').value === 'direct') {
+        addSqft = parseFloat(byId('stockDirectSqft').value) || 0;
+      } else {
+        addSqft = (parseFloat(byId('rollW').value) || 0) * (parseFloat(byId('rollL').value) || 0) * (parseInt(byId('rollQty').value, 10) || 1);
+      }
+      if (addSqft <= 0) return toast('درست مقدار درج کریں');
+      mat.sqft = +(mat.sqft + addSqft).toFixed(2);
+      const cost = parseFloat(byId('stockCost').value) || 0;
+      const vid = byId('stockVendorSel').value;
+      if (vid && cost > 0) {
+        const v = state.vendors.find(x => x.id === vid);
+        if (v) v.balance = +(v.balance + cost).toFixed(2);
+      }
+      byId('stockDirectSqft').value = '';
+      byId('stockCost').value = '';
+      saveState();
+      renderAll();
+      toast(`${addSqft.toFixed(1)} sq.ft شامل`);
+    });
+
+    byId('btnAddMaterial').addEventListener('click', () => {
+      const name = byId('newMatName').value.trim();
+      const rate = parseFloat(byId('newMatRate').value) || 0;
+      if (!name || rate <= 0) return toast('نام اور ریٹ درج کریں');
+      state.materials.push({ id: 'm' + Date.now(), name, rate, sqft: 0, lowAlert: 100, vendorId: byId('newMatVendorSel').value || '' });
+      byId('newMatName').value = '';
+      byId('newMatRate').value = '';
+      saveState();
+      renderAll();
+      toast('نیا میٹریل شامل');
+    });
+
+    // Cash to single bank
+    byId('btnDepositToBank').addEventListener('click', () => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      const amt = parseFloat(byId('depositAmount').value) || 0;
+      if (amt <= 0 || amt > state.cash) return toast('درست کیش رقم درج کریں');
+      state.cash -= amt;
+      state.bank += amt;
+      state.ledger.unshift({ id: 'l' + Date.now(), date: todayStr(), type: 'DEPOSIT', label: `کیش → ${state.settings.bankName}`, cashDelta: -amt, bankDelta: amt });
+      byId('depositAmount').value = '';
+      byId('depositRef').value = '';
+      saveState();
+      renderAll();
+      toast('بینک میں جمع ہو گیا');
+    });
+
+    // Khata tabs & modals
+    byId('khataTabCustomers').addEventListener('click', () => {
+      byId('khataTabCustomers').className = 'btn-touch flex-1 text-xs bg-teal-700 text-white';
+      byId('khataTabVendors').className = 'btn-touch flex-1 text-xs bg-slate-100 text-slate-800';
+      byId('khataCustomersWrap').classList.remove('hidden');
+      byId('khataVendorsWrap').classList.add('hidden');
+    });
+    byId('khataTabVendors').addEventListener('click', () => {
+      byId('khataTabVendors').className = 'btn-touch flex-1 text-xs bg-slate-900 text-white';
+      byId('khataTabCustomers').className = 'btn-touch flex-1 text-xs bg-slate-100 text-slate-800';
+      byId('khataVendorsWrap').classList.remove('hidden');
+      byId('khataCustomersWrap').classList.add('hidden');
+    });
+
+    const openCustModal = () => byId('customerModal').classList.remove('hidden');
+    byId('btnOpenNewCustomer').addEventListener('click', openCustModal);
+    byId('btnKhataNewCustomer').addEventListener('click', openCustModal);
+    byId('closeCustomerModal').addEventListener('click', () => byId('customerModal').classList.add('hidden'));
+    byId('btnSaveCustomer').addEventListener('click', () => {
+      const name = byId('custName').value.trim();
+      if (!name) return toast('نام درج کریں');
+      const c = ensureCustomerRecord(name, byId('custPhone').value.trim());
+      c.openingDue = Math.max(0, parseFloat(byId('custOpening').value) || 0);
+      c.note = byId('custNote').value.trim();
+      byId('billCustomer').value = c.name;
+      byId('billPhone').value = c.phone;
+      byId('custName').value = '';
+      byId('custPhone').value = '';
+      byId('custOpening').value = '0';
+      byId('custNote').value = '';
+      byId('customerModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      toast('کسٹمر محفوظ');
+    });
+
+    byId('btnOpenNewVendor').addEventListener('click', () => byId('vendorModal').classList.remove('hidden'));
+    byId('closeVendorModal').addEventListener('click', () => byId('vendorModal').classList.add('hidden'));
+    byId('btnSaveVendor').addEventListener('click', () => {
+      const name = byId('vendName').value.trim();
+      if (!name) return toast('نام درج کریں');
+      const bal = Math.max(0, parseFloat(byId('vendOpening').value) || 0);
+      state.vendors.push({ id: 'v' + Date.now(), name, phone: byId('vendPhone').value.trim(), openingDue: bal, balance: bal, history: [] });
+      byId('vendName').value = '';
+      byId('vendPhone').value = '';
+      byId('vendOpening').value = '0';
+      byId('vendorModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      toast('وینڈر محفوظ');
+    });
+
+    // Delegated actions
+    document.addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm-draft]');
+      if (rm) { draftItems.splice(Number(rm.dataset.rmDraft), 1); renderBillingSummary(); }
+
+      const inv = e.target.closest('[data-open-inv]');
+      if (inv) openInvoice(inv.dataset.openInv);
+
+      const wa = e.target.closest('[data-wa-cust]');
+      if (wa) {
+        const c = state.customers.find(x => x.id === wa.dataset.waCust);
+        if (c) openWhatsApp(c.phone, buildWhatsAppLedgerText(c));
+      }
+
+      const col = e.target.closest('[data-collect-cust]');
+      if (col) {
+        const c = state.customers.find(x => x.id === col.dataset.collectCust);
+        if (!c) return;
+        const sum = getCustomerSummary(c);
+        openActionModal({
+          title: `وصولی — ${c.name}`,
+          subtitle: `کل بقایا: ${fmtRs(sum.totalDue)}`,
+          defaultAmount: Math.round(sum.totalDue),
+          onConfirm: (amt, method) => {
+            let rem = amt;
+            if (c.openingDue > 0) {
+              const take = Math.min(c.openingDue, rem);
+              c.openingDue -= take;
+              rem -= take;
+            }
+            for (const o of state.orders) {
+              if (rem <= 0) break;
+              if (o.customer.toLowerCase() === c.name.toLowerCase() && o.balance > 0) {
+                const take = Math.min(o.balance, rem);
+                o.balance -= take;
+                o.paidTotal += take;
+                rem -= take;
+              }
+            }
+            if (method === 'BANK') state.bank += amt; else state.cash += amt;
+            state.ledger.unshift({ id: 'l' + Date.now(), date: todayStr(), type: 'COLLECT', label: `وصولی ${c.name}`, cashDelta: method === 'CASH' ? amt : 0, bankDelta: method === 'BANK' ? amt : 0 });
+          }
+        });
+      }
+
+      const pv = e.target.closest('[data-pay-vendor]');
+      if (pv) {
+        if (!isAdmin()) return toast('صرف ایڈمن');
+        const v = state.vendors.find(x => x.id === pv.dataset.payVendor);
+        if (!v) return;
+        openActionModal({
+          title: `وینڈر ادائیگی — ${v.name}`,
+          subtitle: `بقایا: ${fmtRs(v.balance)}`,
+          defaultAmount: Math.round(v.balance),
+          onConfirm: (amt, method) => {
+            const pay = Math.min(v.balance, amt);
+            v.balance -= pay;
+            if (method === 'BANK') state.bank -= pay; else state.cash -= pay;
+            state.ledger.unshift({ id: 'l' + Date.now(), date: todayStr(), type: 'VPAY', label: `ادائیگی ${v.name}`, cashDelta: method === 'CASH' ? -pay : 0, bankDelta: method === 'BANK' ? -pay : 0 });
+          }
+        });
+      }
+
+      const em = e.target.closest('[data-edit-mat]');
+      if (em) {
+        if (!isAdmin()) return toast('صرف ایڈمن');
+        const m = state.materials.find(x => x.id === em.dataset.editMat);
+        if (!m) return;
+        byId('editMatId').value = m.id;
+        byId('editMatName').value = m.name;
+        byId('editMatRate').value = m.rate;
+        byId('editMatSqft').value = m.sqft;
+        byId('editMatLow').value = m.lowAlert ?? 150;
+        byId('editMatModal').classList.remove('hidden');
+      }
+    });
+
+    byId('btnConfirmAction').addEventListener('click', () => {
+      if (!pendingAction) return;
+      const amt = Math.max(0, parseFloat(byId('actionAmount').value) || 0);
+      if (amt <= 0) return toast('درست رقم درج کریں');
+      pendingAction.onConfirm(amt, byId('actionMethod').value);
+      pendingAction = null;
+      byId('actionModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      toast('مکمل ہو گیا');
+    });
+    byId('btnCancelAction').addEventListener('click', () => { pendingAction = null; byId('actionModal').classList.add('hidden'); });
+
+    byId('closeEditMatModal').addEventListener('click', () => byId('editMatModal').classList.add('hidden'));
+    byId('btnSaveEditMat').addEventListener('click', () => {
+      const m = state.materials.find(x => x.id === byId('editMatId').value);
+      if (!m) return;
+      m.name = byId('editMatName').value.trim() || m.name;
+      m.rate = Math.max(0, parseFloat(byId('editMatRate').value) || m.rate);
+      m.sqft = Math.max(0, parseFloat(byId('editMatSqft').value) || 0);
+      m.lowAlert = Math.max(0, parseFloat(byId('editMatLow').value) || 0);
+      byId('editMatModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      toast('میٹریل اپ ڈیٹ');
+    });
+    byId('btnDeleteMat').addEventListener('click', () => {
+      if (state.materials.length <= 1) return toast('کم از کم ایک میٹریل ضروری ہے');
+      state.materials = state.materials.filter(x => x.id !== byId('editMatId').value);
+      byId('editMatModal').classList.add('hidden');
+      saveState();
+      renderAll();
+      toast('میٹریل حذف');
+    });
+
+    // Reports
+    document.querySelectorAll('.repmode-btn').forEach(b => b.addEventListener('click', () => {
+      repMode = b.dataset.repmode;
+      document.querySelectorAll('.repmode-btn').forEach(x => x.className = 'repmode-btn btn-touch text-xs ' + (x.dataset.repmode === repMode ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-800'));
+      byId('repDailyControls').classList.toggle('hidden', repMode !== 'daily');
+      byId('repCustomerControls').classList.toggle('hidden', repMode !== 'customer');
+      byId('repVendorControls').classList.toggle('hidden', repMode !== 'vendor');
+      byId('repStockControls').classList.toggle('hidden', repMode !== 'stock');
+      renderReports();
+    }));
+    byId('repDailyDate').value = todayStr();
+    byId('btnRepToday').addEventListener('click', () => { byId('repDailyDate').value = todayStr(); renderReports(); });
+    ['repDailyDate', 'repCustomerSel', 'repVendorSel', 'repStockSel', 'repStockLowOnly'].forEach(id => byId(id).addEventListener('change', renderReports));
+    byId('btnPrintReport').addEventListener('click', () => window.print());
+
+    byId('btnExportReportCsv').addEventListener('click', () => {
+      const rows = [['Type', 'Name', 'Amount']];
+      if (repMode === 'customer') state.customers.forEach(c => rows.push(['Customer', c.name, getCustomerSummary(c).totalDue]));
+      else if (repMode === 'vendor') state.vendors.forEach(v => rows.push(['Vendor', v.name, v.balance]));
+      else if (repMode === 'stock') state.materials.forEach(m => rows.push(['Stock', m.name, m.sqft]));
+      else state.orders.filter(o => o.date === (byId('repDailyDate').value || todayStr())).forEach(o => rows.push(['Sale', o.customer, o.total]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `flex-report-${repMode}-${todayStr()}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('CSV ڈاؤن لوڈ');
+    });
+
+    // Settings & Smart Backup
+    byId('btnOpenSettings').addEventListener('click', () => {
+      byId('cfgShopName').value = state.settings.shopName;
+      byId('cfgBankName').value = state.settings.bankName;
+      byId('cfgBankAcc').value = state.settings.bankAccount;
+      byId('settingsModal').classList.remove('hidden');
+    });
+    byId('closeSettingsModal').addEventListener('click', () => byId('settingsModal').classList.add('hidden'));
+    byId('btnSaveSettings').addEventListener('click', () => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      state.settings.shopName = byId('cfgShopName').value.trim() || 'فلیکس پرنٹنگ شاپ';
+      state.settings.bankName = byId('cfgBankName').value.trim() || 'Meezan Bank';
+      state.settings.bankAccount = byId('cfgBankAcc').value.trim();
+      saveState();
+      renderAll();
+      byId('settingsModal').classList.add('hidden');
+      toast('سیٹنگز محفوظ');
+    });
+
+    async function saveBackupSmart() {
+      const json = JSON.stringify(state, null, 2);
+      const fname = `flex-pos-backup-${todayStr()}.json`;
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({ suggestedName: fname, types: [{ description: 'JSON Backup', accept: { 'application/json': ['.json'] } }] });
+          const w = await handle.createWritable();
+          await w.write(json);
+          await w.close();
+          return toast('بیک اپ محفوظ ہو گیا');
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('بیک اپ ڈاؤن لوڈ ہو گیا');
+    }
+    byId('btnQuickBackup').addEventListener('click', saveBackupSmart);
+    byId('btnDownloadBackup').addEventListener('click', saveBackupSmart);
+
+    byId('btnShareBackup').addEventListener('click', async () => {
+      const fname = `flex-pos-backup-${todayStr()}.json`;
+      const file = new File([JSON.stringify(state, null, 2)], fname, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: fname }); return; } catch {}
+      }
+      saveBackupSmart();
+    });
+
+    byId('restoreBackupInput').addEventListener('change', async e => {
+      if (!isAdmin()) return toast('صرف ایڈمن');
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const p = JSON.parse(await f.text());
+        if (!Array.isArray(p.materials) || !Array.isArray(p.orders)) return toast('غلط بیک اپ فائل');
+        state = { ...defaultState(), ...p, settings: { ...defaultState().settings, ...(p.settings || {}) } };
+        saveState();
+        renderAll();
+        toast('ریسٹور مکمل');
+      } catch { toast('فائل نہیں کھل سکی'); }
+      e.target.value = '';
+    });
+
+    // Invoice
+    function openInvoice(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      activeInvoiceId = o.id;
+      byId('invMeta').textContent = `${o.id} • ${o.date}`;
+      byId('invBody').innerHTML = `
+        <p><strong>گاہک:</strong> ${escapeHtml(o.customer)}</p>
+        ${o.items.map(it => `<div class="flex justify-between border-b border-slate-100 py-1"><span>${escapeHtml(it.label)} (${it.area.toFixed(2)} sq.ft)</span><span class="num font-bold">${fmtRs(it.subtotal)}</span></div>`).join('')}
+        <div class="flex justify-between font-extrabold pt-2"><span>کل بل:</span><span class="num">${fmtRs(o.total)}</span></div>
+        <div class="flex justify-between text-amber-700 font-bold"><span>بقایا:</span><span class="num">${fmtRs(o.balance)}</span></div>
+      `;
+      byId('invoiceModal').classList.remove('hidden');
+    }
+    byId('closeInvoiceModal').addEventListener('click', () => byId('invoiceModal').classList.add('hidden'));
+    byId('btnCloseInv').addEventListener('click', () => byId('invoiceModal').classList.add('hidden'));
+    byId('btnShareWaInv').addEventListener('click', () => {
+      const o = state.orders.find(x => x.id === activeInvoiceId);
+      if (!o) return;
+      openWhatsApp(o.phone, `*${state.settings.shopName}*\nبل: ${o.id}\nگاہک: ${o.customer}\nکل: ${fmtRs(o.total)}\nبقایا: ${fmtRs(o.balance)}`);
+    });
+
+    byId('khataSearch').addEventListener('input', renderAll);
+
+    // Safe initial boot
+    try {
+      syncAuthUI();
+    } catch (err) {
+      showGlobalErr(err.message || 'شروع کرنے میں مسئلہ');
+      byId('loginGate').classList.remove('hidden');
+    }
+  })();
+  </script>
+</body>
+</html>

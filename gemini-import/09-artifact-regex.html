@@ -1,0 +1,120 @@
+import os, zipfile
+
+with open("flex-printing-pos-mobile.html", "r", encoding="utf-8") as f:
+    src = f.read()
+
+# Enhance HTML head with PWA meta tags and manifest link + service worker registration
+pwa_head = """  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="فلیکس POS" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />"""
+
+src = src.replace(
+    '  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک</title>',
+    '  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک</title>\n' + pwa_head,
+    1
+)
+
+sw_register = """
+    // Register Service Worker for PWA (Installable Mobile App)
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    // Init
+    renderAll();"""
+
+src = src.replace("    // Init\n    renderAll();", sw_register, 1)
+
+manifest_json = """{
+  "name": "فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک",
+  "short_name": "فلیکس POS",
+  "description": "Sq.Ft اسٹاک، بلنگ، رپورٹس، خود فیڈ اور سنگل بینک کیش ڈپازٹ ایپ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f766e",
+  "dir": "rtl",
+  "lang": "ur",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+"""
+
+sw_js = """const CACHE_NAME = 'flex-pos-pwa-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return cached || fetch(event.request).catch(() => caches.match('./index.html'));
+    })
+  );
+});
+"""
+
+icon_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#115e59"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" transform="translate(96, 96)">
+    <path d="M80 96V32h160v64"/>
+    <rect x="32" y="96" width="256" height="128" rx="24"/>
+    <path d="M80 176h160v112H80z" fill="#ffffff" fill-opacity="0.15"/>
+    <circle cx="240" cy="144" r="10" fill="#ffffff"/>
+  </g>
+</svg>
+"""
+
+os.makedirs("flex-pos-pwa", exist_ok=True)
+with open("flex-pos-pwa/index.html", "w", encoding="utf-8") as f:
+    f.write(src)
+with open("flex-pos-pwa/manifest.json", "w", encoding="utf-8") as f:
+    f.write(manifest_json)
+with open("flex-pos-pwa/sw.js", "w", encoding="utf-8") as f:
+    f.write(sw_js)
+with open("flex-pos-pwa/icon.svg", "w", encoding="utf-8") as f:
+    f.write(icon_svg)
+
+zip_name = "flex-printing-pos-pwa.zip"
+with zipfile.ZipFile(zip_name, "w", zipfile.ZIP_DEFLATED) as zf:
+    for fname in ["index.html", "manifest.json", "sw.js", "icon.svg"]:
+        zf.write(os.path.join("flex-pos-pwa", fname), arcname=fname)
+
+print(f"Created {zip_name} successfully.")
+

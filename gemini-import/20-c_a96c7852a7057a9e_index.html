@@ -1,0 +1,543 @@
+<!-- ... existing code ... -->
+  <title>فلیکس پرنٹنگ شاپ — موبائل POS و اسٹاک (v10)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+<!-- ... existing code ... -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 id="shopNameHeader" class="text-sm sm:text-base font-extrabold text-slate-900 truncate">فلیکس پرنٹنگ شاپ</h1>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 font-extrabold shrink-0 num">v10 · کسٹمر و اوپننگ بقایا</span>
+            <span id="roleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-white font-extrabold shrink-0">گیسٹ</span>
+          </div>
+<!-- ... existing code ... -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="block text-xs font-bold text-slate-700">گاہک کا نام *</label>
+                <button type="button" id="btnQuickAddCustomer" class="text-[11px] font-extrabold text-teal-700 hover:underline">+ نیا کسٹمر</button>
+              </div>
+              <input id="billCustomer" list="customersDatalist" type="text" placeholder="مثلاً: بلال ٹریڈرز" class="field" />
+              <datalist id="customersDatalist"></datalist>
+              <p id="billCustomerBalanceHint" class="hidden text-[11px] font-bold text-amber-800 mt-1 num"></p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">فون / واٹس ایپ</label>
+              <input id="billPhone" type="tel" placeholder="0300-1234567" class="field num" />
+            </div>
+          </div>
+<!-- ... existing code ... -->
+        <div id="khataOrdersSection" class="card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-base font-extrabold text-slate-900">گاہکوں کا کھاتہ اور آرڈرز</h2>
+            <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+              <button type="button" id="btnOpenAddCustomerModal" class="btn-primary text-xs px-3.5">+ نیا کسٹمر</button>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-bold">
+                <button type="button" id="khataCustModeGrouped" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white">کسٹمر لیجر</button>
+                <button type="button" id="khataCustModeOrders" class="px-3 py-1.5 rounded-lg text-slate-700">تمام بلز</button>
+              </div>
+              <input id="khataSearch" type="search" placeholder="نام یا نمبر تلاش کریں..." class="field sm:w-52" />
+            </div>
+          </div>
+          <div id="customerLedgerContainer" class="space-y-3"></div>
+          <div id="ordersListContainer" class="hidden space-y-2.5"></div>
+        </div>
+<!-- ... existing ... -->
+  <!-- Add / Edit Customer Modal -->
+  <div id="customerModal" class="no-print fixed inset-0 z-50 hidden bg-slate-950/65 p-3 flex items-center justify-center overflow-y-auto">
+    <div class="card w-full max-w-lg p-5 space-y-4 my-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 id="customerModalTitle" class="text-base font-extrabold text-slate-900">نیا کسٹمر شامل کریں</h2>
+          <p class="text-xs text-slate-500">پہلے سے بقایا (Opening Balance) کے ساتھ کسٹمر محفوظ کریں</p>
+        </div>
+        <button type="button" id="closeCustomerModal" class="text-slate-500 hover:text-slate-900 font-bold text-lg">✕</button>
+      </div>
+
+      <form id="customerForm" class="space-y-3">
+        <input id="custEditId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">گاہک کا نام *</label>
+            <input id="custName" type="text" required placeholder="مثلاً: طارق پرنٹرز" class="field" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">فون / واٹس ایپ</label>
+            <input id="custPhone" type="tel" placeholder="0300-1234567" class="field num" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">پہلے سے بقایا (Opening Balance, Rs.)</label>
+            <input id="custOpeningBalance" type="number" min="0" step="1" value="0" inputmode="numeric" class="field num" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">تاریخ</label>
+            <input id="custOpeningDate" type="date" class="field num" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">کمپنی / پتہ / نوٹ (اختیاری)</label>
+          <input id="custNote" type="text" placeholder="مارکیٹ / ریفرنس / نوٹ" class="field" />
+        </div>
+
+        <div id="custCashImpactWrap" class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2 text-xs">
+          <label class="flex items-center gap-2 font-bold text-slate-800 cursor-pointer">
+            <input id="custAdjustCashBank" type="checkbox" class="rounded accent-teal-700" />
+            <span>اوپننگ بقایا کا کیش/بینک پر اثر ڈالیں (صرف ایڈمن — عام طور پر بند رکھیں)</span>
+          </label>
+          <div id="custCashBankAccountRow" class="hidden flex items-center gap-2 pt-1">
+            <span class="text-slate-600">اکاؤنٹ:</span>
+            <select id="custCashBankAccount" class="field py-1.5 min-h-0 text-xs">
+              <option value="CASH">کیش (Cash)</option>
+              <option value="BANK">بینک (Single Bank)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="submit" class="btn-primary text-sm">محفوظ کریں</button>
+          <button type="button" id="cancelCustomerModal" class="btn-touch border border-slate-300 bg-white text-slate-700 text-sm">منسوخ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+<!-- ... existing code ... -->
+      const STORAGE_KEY = 'flex_pos_tailwind_v10';
+      const SESSION_KEY = 'flex_pos_session_v10';
+      const LEGACY_KEYS = [
+        'flex_pos_tailwind_v9', 'flex_pos_tailwind_v8', 'flex_pos_tailwind_v7',
+        'flex_pos_tailwind_v6', 'flex_pos_tailwind_v5', 'flex_pos_tailwind_v4',
+        'flex_pos_tailwind_v3', 'flex_pos_tailwind_v2', 'flex_pos_tailwind_v1'
+      ];
+// ... existing code ...
+        vendors: [
+          { id: 'v1', name: 'الرحمان فلیکس سپلائرز', phone: '0300-1112233', due: 0, history: [] },
+          { id: 'v2', name: 'سٹی پرنٹنگ میٹریل', phone: '0321-4455667', due: 0, history: [] }
+        ],
+        customers: [],
+        vendorPurchases: [],
+        orders: [],
+        ledger: [
+          { id: 'l1', date: new Date().toISOString().slice(0, 10), type: 'INIT', label: 'ابتدائی کیش و بینک', cashDelta: 15000, bankDelta: 65000 }
+        ]
+      });
+
+      function normalizeCustomers(baseCustomers, orders) {
+        const list = Array.isArray(baseCustomers) ? baseCustomers.map(c => ({
+          id: c.id || ('c' + Math.random().toString(36).slice(2, 8)),
+          name: String(c.name || '').trim(),
+          phone: String(c.phone || '').trim(),
+          note: String(c.note || '').trim(),
+          openingBalance: Math.max(0, Number(c.openingBalance) || 0),
+          openingDate: c.openingDate || new Date().toISOString().slice(0, 10)
+        })).filter(c => c.name) : [];
+
+        const seen = new Set(list.map(c => c.name.toLowerCase()));
+        (Array.isArray(orders) ? orders : []).forEach(o => {
+          const name = String(o.customer || '').trim();
+          if (!name || name === 'واک ان کسٹمر') return;
+          const key = name.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            list.push({
+              id: 'c-' + btoa(unescape(encodeURIComponent(key))).slice(0, 10),
+              name,
+              phone: String(o.phone || '').trim(),
+              note: '',
+              openingBalance: 0,
+              openingDate: o.date || new Date().toISOString().slice(0, 10)
+            });
+          } else {
+            const existing = list.find(c => c.name.toLowerCase() === key);
+            if (existing && !existing.phone && o.phone) existing.phone = String(o.phone).trim();
+          }
+        });
+        return list;
+      }
+
+      function loadState() {
+// ... existing code ...
+            materials: Array.isArray(parsed.materials) && parsed.materials.length ? parsed.materials : base.materials,
+            vendors: Array.isArray(parsed.vendors) ? parsed.vendors : base.vendors,
+            customers: normalizeCustomers(parsed.customers, parsed.orders),
+            vendorPurchases: Array.isArray(parsed.vendorPurchases) ? parsed.vendorPurchases : [],
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            ledger: Array.isArray(parsed.ledger) ? parsed.ledger : base.ledger
+          };
+          if (migrated) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(merged)); } catch {}
+          }
+          return merged;
+        } catch {
+          return defaultState();
+        }
+      }
+// ... existing code ...
+      function getCustomerBalanceTotals(customerName) {
+        const key = String(customerName || '').trim().toLowerCase();
+        const cust = state.customers.find(c => c.name.toLowerCase() === key);
+        const orders = state.orders.filter(o => String(o.customer || '').trim().toLowerCase() === key);
+        const openingBalance = Math.max(0, Number(cust?.openingBalance) || 0);
+        const ordersBilled = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+        const ordersPaid = orders.reduce((s, o) => s + (Number(o.paidTotal) || 0), 0);
+        const ordersBalance = orders.reduce((s, o) => s + (Number(o.balance) || 0), 0);
+        const totalBilled = openingBalance + ordersBilled;
+        const totalBalance = openingBalance + ordersBalance;
+        const totalPaid = ordersPaid;
+        const phone = cust?.phone || orders.find(o => o.phone)?.phone || '';
+        return {
+          customer: cust?.name || customerName,
+          phone,
+          note: cust?.note || '',
+          openingBalance,
+          openingDate: cust?.openingDate || '',
+          ordersBilled,
+          ordersPaid,
+          ordersBalance,
+          totalBilled,
+          totalPaid,
+          totalBalance,
+          ordersCount: orders.length,
+          orders,
+          customerRecord: cust || null
+        };
+      }
+
+      function buildCustomerLedgerMessage(customerName) {
+        const info = getCustomerBalanceTotals(customerName);
+        const shopName = state.settings?.shopName || 'فلیکس پرنٹنگ شاپ';
+        const bankName = state.settings?.bankName || 'Meezan Bank';
+        const bankAcc = state.settings?.bankAccount || '';
+        const today = new Date().toISOString().slice(0, 10);
+
+        const lines = [
+          `*${shopName}* — کسٹمر لیجر`,
+          `گاہک: *${info.customer}*`,
+          `تاریخ: ${today}`,
+          `--------------------------`,
+          `پہلے سے بقایا: Rs. ${info.openingBalance.toLocaleString('en-US')}`,
+          `کل بل: Rs. ${info.totalBilled.toLocaleString('en-US')}`,
+          `وصول شدہ: Rs. ${info.totalPaid.toLocaleString('en-US')}`,
+          `کل بقایا: *Rs. ${info.totalBalance.toLocaleString('en-US')}*`,
+          `--------------------------`,
+          `حالیہ بلز:`
+        ];
+        info.orders.slice(0, 8).forEach(o => {
+          lines.push(`• ${o.id} (${o.date}) | ${Number(o.totalSqft || 0).toFixed(1)} sq.ft | کل: Rs. ${Number(o.total || 0).toLocaleString('en-US')} | بقایا: Rs. ${Number(o.balance || 0).toLocaleString('en-US')}`);
+        });
+        if (info.totalBalance > 0) {
+          lines.push(`--------------------------`);
+          lines.push(`ادائیگی کے لیے بینک: ${bankName}${bankAcc ? ` (${bankAcc})` : ''}`);
+        }
+        return { text: lines.join('\n'), phone: info.phone };
+      }
+// ... existing code ...
+      function getCustomerSummaryRows() {
+        const names = new Set();
+        state.customers.forEach(c => c.name && names.add(c.name));
+        state.orders.forEach(o => o.customer && names.add(o.customer));
+        const rows = [...names].map(n => getCustomerBalanceTotals(n));
+        const sel = byId('repCustomerSel')?.value || '__ALL__';
+        const mode = byId('repCustomerDueMode')?.value || 'due_only';
+        return rows.filter(r => {
+          if (sel !== '__ALL__' && r.customer !== sel) return false;
+          if (mode === 'due_only' && sel === '__ALL__' && !(r.totalBalance > 0)) return false;
+          return true;
+        });
+      }
+// ... existing code ...
+        const custSel = byId('repCustomerSel');
+        if (custSel) {
+          const prev = custSel.value || '__ALL__';
+          const names = [...new Set([
+            ...state.customers.map(c => c.name).filter(Boolean),
+            ...state.orders.map(o => o.customer).filter(Boolean)
+          ])];
+          custSel.innerHTML = '<option value="__ALL__">تمام کسٹمرز (سب)</option>' + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          if (names.includes(prev)) custSel.value = prev;
+        }
+// ... existing code ...
+        } else if (reportType === 'customer_dues') {
+          const rows = getCustomerSummaryRows();
+          const billed = rows.reduce((s, r) => s + r.totalBilled, 0);
+          const paid = rows.reduce((s, r) => s + r.totalPaid, 0);
+          const due = rows.reduce((s, r) => s + r.totalBalance, 0);
+
+          byId('repKpi1Label').textContent = 'کل بلز + بقایا';
+          byId('repKpi1Val').textContent = fmtRs(billed);
+          byId('repKpi2Label').textContent = 'وصول شدہ';
+          byId('repKpi2Val').textContent = fmtRs(paid);
+          byId('repKpi3Label').textContent = 'کل بقایا';
+          byId('repKpi3Val').textContent = fmtRs(due);
+          byId('repKpi4Label').textContent = 'کسٹمرز';
+          byId('repKpi4Val').textContent = String(rows.length);
+
+          byId('repLeftTitle').textContent = 'کسٹمر بقایا خلاصہ';
+          byId('repRightTitle').textContent = 'بقایا بلز کی فہرست';
+
+          byId('repLeftList').innerHTML = rows.length
+            ? rows.map(r => `
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs">
+                <div>
+                  <p class="font-bold text-slate-900">${escapeHtml(r.customer)}</p>
+                  <p class="text-slate-500 num">پہلے سے: ${fmtRs(r.openingBalance)} • بل: ${fmtRs(r.totalBilled)} • وصول: ${fmtRs(r.totalPaid)}</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full font-extrabold num bg-amber-100 text-amber-900">${fmtRs(r.totalBalance)}</span>
+                  <button type="button" data-wa-ledger="${escapeHtml(r.customer)}" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-bold">WhatsApp</button>
+                </div>
+              </div>
+            `).join('')
+            : '<p class="text-xs text-slate-400">کوئی کسٹمر بقایا نہیں۔</p>';
+// ... existing code ...
+        const receivables = getCustomerSummaryRows().reduce((s, r) => s + r.totalBalance, 0);
+        const vendorPayables = state.vendors.reduce((s, v) => s + (Number(v.due) || 0), 0);
+// ... existing code ...
+        // Datalist for Billing Customer selector
+        const dl = byId('customersDatalist');
+        if (dl) {
+          dl.innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.phone || '')}</option>`).join('');
+        }
+        syncBillingCustomerHint();
+// ... existing code ...
+        const gMap = new Map();
+        state.customers.forEach(c => {
+          if (!c.name) return;
+          gMap.set(c.name.toLowerCase(), getCustomerBalanceTotals(c.name));
+        });
+        state.orders.forEach(o => {
+          const name = o.customer || 'نامعلوم';
+          const key = name.toLowerCase();
+          if (!gMap.has(key)) gMap.set(key, getCustomerBalanceTotals(name));
+        });
+        const gList = [...gMap.values()].filter(c => !q || c.customer.toLowerCase().includes(q) || String(c.phone).toLowerCase().includes(q));
+
+        if (byId('customerLedgerContainer')) {
+          byId('customerLedgerContainer').innerHTML = gList.length
+            ? gList.map(c => `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2 text-xs">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <strong class="text-slate-900 text-sm">${escapeHtml(c.customer)}</strong>
+                      <span class="num text-slate-500">${escapeHtml(c.phone || 'نمبر نہیں')}</span>
+                      ${c.openingBalance > 0 ? `<span class="px-2 py-0.5 rounded-full font-bold bg-indigo-100 text-indigo-900 num">پہلے سے بقایا ${fmtRs(c.openingBalance)}</span>` : ''}
+                      <span class="px-2 py-0.5 rounded-full font-bold ${c.totalBalance > 0 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${c.totalBalance > 0 ? 'بقایا ' + fmtRs(c.totalBalance) : 'مکمل'}</span>
+                    </div>
+                    <p class="text-slate-600 num mt-1">کل بل: <strong>${fmtRs(c.totalBilled)}</strong> • وصول: <strong class="text-emerald-700">${fmtRs(c.totalPaid)}</strong></p>
+                    ${c.note ? `<p class="text-slate-500 mt-0.5">${escapeHtml(c.note)}</p>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                    ${c.customerRecord && isAdmin() ? `<button type="button" data-edit-customer="${escapeHtml(c.customerRecord.id)}" class="btn-touch text-xs border border-slate-300 bg-white text-slate-800 px-3">بقایا ایڈٹ</button>` : ''}
+                    ${c.openingBalance > 0 ? `<button type="button" data-collect-opening="${escapeHtml(c.customerRecord?.id || '')}" class="btn-touch text-xs bg-amber-600 text-white px-3">اوپننگ وصولی</button>` : ''}
+                    <button type="button" data-wa-ledger="${escapeHtml(c.customer)}" class="btn-touch text-xs bg-emerald-600 text-white px-3.5">WhatsApp لیجر</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')
+            : '<p class="text-xs text-slate-400">کوئی کسٹمر لیجر نہیں ملا۔</p>';
+        }
+// ... existing code ...
+      function syncBillingCustomerHint() {
+        const name = (byId('billCustomer')?.value || '').trim();
+        const hint = byId('billCustomerBalanceHint');
+        if (!hint) return;
+        if (!name || name === 'واک ان کسٹمر') {
+          hint.classList.add('hidden');
+          return;
+        }
+        const info = getCustomerBalanceTotals(name);
+        if (info.customerRecord || info.totalBalance > 0) {
+          hint.textContent = `سابقہ بقایا: ${fmtRs(info.totalBalance)} (پہلے سے: ${fmtRs(info.openingBalance)})`;
+          hint.classList.remove('hidden');
+        } else {
+          hint.classList.add('hidden');
+        }
+      }
+
+      function openCustomerModal(customerId = '') {
+        const modal = byId('customerModal');
+        if (!modal) return;
+        const editIdInput = byId('custEditId');
+        const nameInput = byId('custName');
+        const phoneInput = byId('custPhone');
+        const obInput = byId('custOpeningBalance');
+        const dateInput = byId('custOpeningDate');
+        const noteInput = byId('custNote');
+        const adjCb = byId('custAdjustCashBank');
+        const accRow = byId('custCashBankAccountRow');
+
+        if (customerId) {
+          const c = state.customers.find(x => x.id === customerId);
+          if (!c) return;
+          byId('customerModalTitle').textContent = 'کسٹمر و بقایا ایڈٹ کریں';
+          editIdInput.value = c.id;
+          nameInput.value = c.name;
+          phoneInput.value = c.phone || '';
+          obInput.value = c.openingBalance || 0;
+          dateInput.value = c.openingDate || new Date().toISOString().slice(0, 10);
+          noteInput.value = c.note || '';
+        } else {
+          byId('customerModalTitle').textContent = 'نیا کسٹمر شامل کریں';
+          editIdInput.value = '';
+          nameInput.value = (byId('billCustomer')?.value && byId('billCustomer').value !== 'واک ان کسٹمر') ? byId('billCustomer').value.trim() : '';
+          phoneInput.value = (byId('billPhone')?.value || '').trim();
+          obInput.value = '0';
+          dateInput.value = new Date().toISOString().slice(0, 10);
+          noteInput.value = '';
+        }
+        if (adjCb) adjCb.checked = false;
+        accRow?.classList.add('hidden');
+        byId('custCashImpactWrap')?.classList.toggle('hidden', !isAdmin());
+        modal.classList.remove('hidden');
+      }
+
+      byId('btnOpenAddCustomerModal')?.addEventListener('click', () => openCustomerModal(''));
+      byId('btnQuickAddCustomer')?.addEventListener('click', () => openCustomerModal(''));
+      byId('closeCustomerModal')?.addEventListener('click', () => byId('customerModal')?.classList.add('hidden'));
+      byId('cancelCustomerModal')?.addEventListener('click', () => byId('customerModal')?.classList.add('hidden'));
+
+      byId('custAdjustCashBank')?.addEventListener('change', e => {
+        byId('custCashBankAccountRow')?.classList.toggle('hidden', !e.target.checked);
+      });
+
+      byId('billCustomer')?.addEventListener('input', () => {
+        const val = (byId('billCustomer').value || '').trim();
+        const match = state.customers.find(c => c.name.toLowerCase() === val.toLowerCase());
+        if (match && match.phone && !(byId('billPhone').value || '').trim()) {
+          byId('billPhone').value = match.phone;
+        }
+        syncBillingCustomerHint();
+      });
+
+      byId('customerForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = (byId('custName').value || '').trim();
+        if (!name) return showToast('گاہک کا نام درج کریں');
+        const phone = (byId('custPhone').value || '').trim();
+        const newOpening = Math.max(0, parseFloat(byId('custOpeningBalance').value) || 0);
+        const openingDate = byId('custOpeningDate').value || new Date().toISOString().slice(0, 10);
+        const note = (byId('custNote').value || '').trim();
+        const editId = (byId('custEditId').value || '').trim();
+        const adjustCashBank = isAdmin() && Boolean(byId('custAdjustCashBank')?.checked);
+        const account = byId('custCashBankAccount')?.value || 'CASH';
+
+        let savedName = name;
+        if (editId) {
+          if (!isAdmin()) return showToast('صرف ایڈمن پہلے سے بقایا تبدیل کر سکتا ہے');
+          const c = state.customers.find(x => x.id === editId);
+          if (!c) return;
+          const oldOpening = Number(c.openingBalance) || 0;
+          c.name = name;
+          c.phone = phone;
+          c.openingBalance = newOpening;
+          c.openingDate = openingDate;
+          c.note = note;
+          const diff = newOpening - oldOpening;
+          if (adjustCashBank && diff !== 0) {
+            if (account === 'BANK') state.bank = +(state.bank + diff).toFixed(2);
+            else state.cash = +(state.cash + diff).toFixed(2);
+            state.ledger.unshift({
+              id: 'l' + Date.now(),
+              date: openingDate,
+              type: 'OPENING_ADJ',
+              label: `اوپننگ بقایا ایڈجسٹمنٹ (${name})`,
+              cashDelta: account === 'CASH' ? diff : 0,
+              bankDelta: account === 'BANK' ? diff : 0
+            });
+          }
+        } else {
+          const existing = state.customers.find(x => x.name.toLowerCase() === name.toLowerCase());
+          if (existing) {
+            existing.phone = phone || existing.phone;
+            existing.note = note || existing.note;
+            if (newOpening > 0) existing.openingBalance = +(Number(existing.openingBalance || 0) + newOpening).toFixed(2);
+            savedName = existing.name;
+          } else {
+            state.customers.unshift({
+              id: 'c' + Date.now(),
+              name,
+              phone,
+              note,
+              openingBalance: newOpening,
+              openingDate
+            });
+          }
+          if (adjustCashBank && newOpening > 0) {
+            if (account === 'BANK') state.bank = +(state.bank + newOpening).toFixed(2);
+            else state.cash = +(state.cash + newOpening).toFixed(2);
+            state.ledger.unshift({
+              id: 'l' + Date.now(),
+              date: openingDate,
+              type: 'OPENING_BAL',
+              label: `اوپننگ بقایا (${savedName})`,
+              cashDelta: account === 'CASH' ? newOpening : 0,
+              bankDelta: account === 'BANK' ? newOpening : 0
+            });
+          }
+        }
+
+        saveState();
+        byId('customerModal')?.classList.add('hidden');
+        if (activeTab === 'billing') {
+          byId('billCustomer').value = savedName;
+          if (phone) byId('billPhone').value = phone;
+        }
+        renderAll();
+        showToast(editId ? 'کسٹمر اپ ڈیٹ ہو گیا' : 'نیا کسٹمر محفوظ ہو گیا');
+      });
+
+      document.addEventListener('click', e => {
+        const editCustBtn = e.target.closest('[data-edit-customer]');
+        if (editCustBtn) { openCustomerModal(editCustBtn.dataset.editCustomer); return; }
+
+        const collectOpenBtn = e.target.closest('[data-collect-opening]');
+        if (collectOpenBtn) {
+          const c = state.customers.find(x => x.id === collectOpenBtn.dataset.collectOpening);
+          if (!c || !(c.openingBalance > 0)) return;
+          const raw = prompt(`کسٹمر: ${c.name}\nپہلے سے بقایا: Rs. ${c.openingBalance}\nوصول ہونے والی رقم درج کریں:`, String(c.openingBalance));
+          if (raw === null) return;
+          const amt = Math.min(c.openingBalance, Math.max(0, parseFloat(raw) || 0));
+          if (!amt) return showToast('درست رقم درج کریں');
+          const toBank = confirm(`کیا یہ رقم ${state.settings.bankName || 'بینک'} میں آئی ہے؟ (OK = بینک، Cancel = کیش)`);
+          c.openingBalance = +(c.openingBalance - amt).toFixed(2);
+          if (toBank) state.bank += amt; else state.cash += amt;
+          state.ledger.unshift({
+            id: 'l' + Date.now(),
+            date: new Date().toISOString().slice(0, 10),
+            type: 'OPENING_COLLECT',
+            label: `اوپننگ وصولی (${c.name})`,
+            cashDelta: toBank ? 0 : amt,
+            bankDelta: toBank ? amt : 0
+          });
+          saveState();
+          renderAll();
+          showToast('اوپننگ بقایا وصولی محفوظ ہو گئی');
+          return;
+        }
+// ... existing code ...
+      // Backup restore migration
+      byId('restoreBackupInput')?.addEventListener('change', async e => {
+        if (!isAdmin()) return showToast('صرف ایڈمن بیک اپ ریسٹور کر سکتا ہے');
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          if (!Array.isArray(parsed.materials) || !Array.isArray(parsed.orders)) return showToast('بیک اپ فائل درست نہیں');
+          const base = defaultState();
+          state = {
+            ...base,
+            ...parsed,
+            customers: normalizeCustomers(parsed.customers, parsed.orders)
+          };
+          saveState();
+          renderAll();
+          showToast('بیک اپ ریسٹور ہو گیا');
+        } catch {
+          showToast('فائل پڑھنے میں مسئلہ آیا');
+        }
+        e.target.value = '';
+      });
+// ... existing code ...

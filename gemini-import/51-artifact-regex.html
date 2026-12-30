@@ -1,0 +1,106 @@
+<!-- Backup / Restore Modal: File-based JSON Restore (no text paste) -->
+<div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl space-y-4" dir="rtl">
+    <div class="flex items-center justify-between border-b pb-3">
+      <h3 class="text-base font-bold text-slate-800">JSON بیک اپ اور ریسٹور</h3>
+      <button type="button" onclick="closeBackupModal()" class="text-slate-500 hover:text-slate-800">✕</button>
+    </div>
+
+    <!-- Direct JSON Download -->
+    <div class="space-y-2">
+      <p class="text-xs text-slate-600">مکمل ڈیٹا کا بیک اپ ڈاؤن لوڈ کریں:</p>
+      <button type="button" onclick="downloadJsonBackup()" class="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+        JSON بیک اپ ڈاؤن لوڈ کریں
+      </button>
+    </div>
+
+    <!-- Restore from JSON File Only -->
+    <div class="space-y-2 border-t pt-3">
+      <label for="jsonRestoreFileInput" class="block text-xs font-semibold text-slate-700">
+        فائل سے ریسٹور کریں (صرف .json)
+      </label>
+      <input
+        id="jsonRestoreFileInput"
+        type="file"
+        accept=".json,application/json"
+        onchange="restoreFromJsonFile(event)"
+        class="block w-full rounded-xl border border-slate-300 bg-slate-50 p-2 text-xs text-slate-700 file:ml-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-700"
+      />
+      <p id="backupStatusMsg" class="text-xs text-slate-500 min-h-[1rem]"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setBackupStatus(msg, isError = false) {
+    const el = document.getElementById('backupStatusMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = `text-xs min-h-[1rem] ${isError ? 'text-rose-600 font-medium' : 'text-emerald-700 font-medium'}`;
+  }
+
+  function downloadJsonBackup() {
+    try {
+      const payload = JSON.stringify(state, null, 2);
+      const filename = `flex-pos-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      setBackupStatus('JSON بیک اپ فائل ڈاؤن لوڈ ہو گئی۔');
+    } catch (err) {
+      // Fallback for restricted preview environments
+      const payload = JSON.stringify(state);
+      const a = document.createElement('a');
+      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(payload);
+      a.download = `flex-pos-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setBackupStatus('فال بیک طریقے سے JSON ڈاؤن لوڈ شروع کی گئی۔');
+    }
+  }
+
+  async function restoreFromJsonFile(event) {
+    const input = event.target;
+    const file = input?.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.json') && file.type !== 'application/json') {
+      setBackupStatus('براہ کرم درست .json فائل منتخب کریں۔', true);
+      input.value = '';
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Invalid JSON structure');
+      }
+
+      const confirmed = confirm('کیا آپ واقعی موجودہ ڈیٹا کو اس JSON فائل سے بدلنا چاہتے ہیں؟');
+      if (!confirmed) {
+        input.value = '';
+        return;
+      }
+
+      state = migrateState(parsed); // uses existing v1 -> v20.15 migration
+      saveState();
+      renderAll();
+      setBackupStatus(`فائل "${file.name}" سے ڈیٹا کامیابی سے ریسٹور ہو گیا۔`);
+    } catch (err) {
+      setBackupStatus('فائل پڑھنے یا ریسٹور کرنے میں مسئلہ آیا۔ درست JSON بیک اپ منتخب کریں۔', true);
+    } finally {
+      input.value = '';
+    }
+  }
+</script>

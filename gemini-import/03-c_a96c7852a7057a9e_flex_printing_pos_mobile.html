@@ -1,0 +1,671 @@
+<!-- ... existing code ... -->
+    <!-- Desktop Sidebar -->
+    <aside class="no-print hidden lg:block w-60 shrink-0">
+      <div class="card p-3 space-y-1.5 sticky top-20">
+        <button data-tab="dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-right">
+          <span>📊</span><span>ڈیش بورڈ</span>
+        </button>
+        <button data-tab="pos" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>🧾</span><span>نیا بل / POS</span>
+        </button>
+        <button data-tab="stock" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>📦</span><span>اسٹاک و رولز</span>
+        </button>
+        <button data-tab="cashbank" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>🏦</span><span>کیش و بینک</span>
+        </button>
+        <button data-tab="ledger" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>👥</span><span>کھاتہ و آرڈرز</span>
+        </button>
+        <button data-tab="more" class="sidebar-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 text-right">
+          <span>⚙️</span><span>مزید / بیک اپ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <main class="flex-1 min-w-0 space-y-4">
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-view space-y-4">
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <button onclick="switchTab('pos')" class="btn-primary touch-btn flex items-center justify-center gap-2 text-sm sm:text-base">
+            <span>🧾</span><span>نیا بل بنائیں</span>
+          </button>
+          <button onclick="switchTab('stock')" class="touch-btn bg-white border border-teal-700 text-teal-800 flex items-center justify-center gap-2 text-sm sm:text-base hover:bg-teal-50">
+            <span>📦</span><span>اسٹاک ایڈ کریں</span>
+          </button>
+          <button onclick="switchTab('cashbank')" class="col-span-2 sm:col-span-1 touch-btn bg-slate-900 text-white flex items-center justify-center gap-2 text-sm sm:text-base">
+            <span>🏦</span><span>کیش / بینک ٹرانسفر</span>
+          </button>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="card p-4 border-r-4 border-r-emerald-600">
+            <p class="text-xs text-slate-500">موجودہ کیش (Cash in Hand)</p>
+            <p id="kpiCashInHand" class="text-lg sm:text-xl font-bold text-emerald-800 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-indigo-600">
+            <p class="text-xs text-slate-500">بینک بیلنس (Bank Balance)</p>
+            <p id="kpiBankBalance" class="text-lg sm:text-xl font-bold text-indigo-800 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-teal-600">
+            <p class="text-xs text-slate-500">آج کی سیل</p>
+            <p id="kpiTodaySales" class="text-lg sm:text-xl font-bold text-slate-900 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-amber-500">
+            <p class="text-xs text-slate-500">کل بقایا رقم</p>
+            <p id="kpiPending" class="text-lg sm:text-xl font-bold text-amber-700 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-blue-600">
+            <p class="text-xs text-slate-500">کل دستیاب اسٹاک</p>
+            <p id="kpiStock" class="text-lg sm:text-xl font-bold text-slate-900 num-font mt-1">0 sq.ft</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-rose-500">
+            <p class="text-xs text-slate-500">کم اسٹاک الرٹس</p>
+            <p id="kpiLowCount" class="text-lg sm:text-xl font-bold text-rose-700 num-font mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+<!-- ... existing code ... -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ادائیگی کا طریقہ (Payment Method)</label>
+              <select id="posPaymentMethod" onchange="onPosPaymentMethodChange()" class="field-input">
+                <option value="CASH">کیش (Cash)</option>
+                <option value="BANK">بینک / آن لائن (Bank / Online)</option>
+                <option value="SPLIT">ملا ہوا (Cash + Bank Split)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">آرڈر نوٹس</label>
+              <input id="posOrderNote" type="text" placeholder="ڈیزائن / ڈیلیوری ہدایت" class="field-input" />
+            </div>
+          </div>
+
+          <!-- Cash / Bank Advance Inputs -->
+          <div id="posPayCashBox">
+            <label class="block text-xs font-bold text-slate-700 mb-1">کیش ایڈوانس / وصول شدہ (Rs.)</label>
+            <input id="posAdvanceCash" type="number" min="0" value="0" inputmode="numeric" oninput="updatePosTotals()" class="field-input num-font" />
+          </div>
+          <div id="posPayBankBox" class="hidden">
+            <label class="block text-xs font-bold text-slate-700 mb-1">بینک / آن لائن ایڈوانس (Rs.)</label>
+            <input id="posAdvanceBank" type="number" min="0" value="0" inputmode="numeric" oninput="updatePosTotals()" class="field-input num-font" />
+          </div>
+          <div id="posPaySplitBox" class="hidden grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">کیش حصہ (Rs.)</label>
+              <input id="posSplitCash" type="number" min="0" value="0" inputmode="numeric" oninput="updatePosTotals()" class="field-input num-font" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">بینک حصہ (Rs.)</label>
+              <input id="posSplitBank" type="number" min="0" value="0" inputmode="numeric" oninput="updatePosTotals()" class="field-input num-font" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+            <span class="text-slate-600 font-bold">کل وصول شدہ ایڈوانس:</span>
+            <span id="posSumPaid" class="font-bold num-font text-emerald-700">Rs. 0</span>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
+            <span class="text-sm font-bold text-amber-900">بقایا رقم (Balance Due):</span>
+            <span id="posSumBalance" class="text-lg font-bold num-font text-amber-800">Rs. 0</span>
+          </div>
+
+          <button onclick="submitOrder()" class="btn-primary touch-btn w-full text-sm sm:text-base">
+            بل محفوظ کریں اور اسٹاک کم کریں
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. STOCK & ROLLS -->
+<!-- ... existing code ... -->
+        <!-- Stock Transaction History -->
+        <div class="card p-4 space-y-2.5">
+          <h3 class="font-bold text-slate-900 text-sm sm:text-base">اسٹاک ٹرانزیکشن ہسٹری</h3>
+          <div id="stockHistoryList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 3B. CASH & BANK MANAGEMENT -->
+      <section id="tab-cashbank" class="tab-view hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="card p-4 border-r-4 border-r-emerald-600">
+            <p class="text-xs text-slate-500">موجودہ کیش (Cash in Hand)</p>
+            <p id="cbCashBalance" class="text-2xl font-bold text-emerald-800 num-font mt-1">Rs. 0</p>
+          </div>
+          <div class="card p-4 border-r-4 border-r-indigo-600">
+            <p class="text-xs text-slate-500">بینک بیلنس (Bank Balance)</p>
+            <p id="cbBankBalance" class="text-2xl font-bold text-indigo-800 num-font mt-1">Rs. 0</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Deposit Cash to Bank -->
+          <div class="card p-4 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">کیش بینک میں جمع کرائیں (Deposit to Bank)</h3>
+            <input id="depositAmount" type="number" min="1" inputmode="numeric" placeholder="رقم (Rs.)" class="field-input num-font" />
+            <input id="depositRef" type="text" placeholder="ریفرنس / بینک سلپ نمبر" class="field-input" />
+            <button onclick="handleDepositToBank()" class="touch-btn w-full bg-indigo-700 text-white text-sm">بینک میں جمع کریں</button>
+          </div>
+
+          <!-- Withdraw Cash from Bank -->
+          <div class="card p-4 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">بینک سے کیش نکالیں (Withdraw from Bank)</h3>
+            <input id="withdrawAmount" type="number" min="1" inputmode="numeric" placeholder="رقم (Rs.)" class="field-input num-font" />
+            <input id="withdrawRef" type="text" placeholder="ریفرنس / چیک یا ATM تفصیل" class="field-input" />
+            <button onclick="handleWithdrawFromBank()" class="touch-btn w-full bg-emerald-700 text-white text-sm">کیش نکالیں</button>
+          </div>
+
+          <!-- Record Expense / Payout -->
+          <div class="card p-4 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">خرچہ درج کریں (Expense / Payout)</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="expenseSource" class="field-input">
+                <option value="CASH">کیش سے خرچہ</option>
+                <option value="BANK">بینک سے خرچہ</option>
+              </select>
+              <input id="expenseAmount" type="number" min="1" inputmode="numeric" placeholder="رقم (Rs.)" class="field-input num-font" />
+            </div>
+            <input id="expenseNote" type="text" placeholder="خرچے کی تفصیل (مثلاً: انک، بجلی، کرایہ)" class="field-input" />
+            <button onclick="handleRecordExpense()" class="touch-btn w-full bg-rose-600 text-white text-sm">خرچہ محفوظ کریں</button>
+          </div>
+
+          <!-- Opening Balance / Manual Adjustment -->
+          <div class="card p-4 space-y-3">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">ابتدائی بیلنس / ایڈجسٹمنٹ</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="adjAccount" class="field-input">
+                <option value="CASH">کیش اکاؤنٹ</option>
+                <option value="BANK">بینک اکاؤنٹ</option>
+              </select>
+              <input id="adjMoneyAmount" type="number" step="1" inputmode="numeric" placeholder="مثلاً +5000 یا -1000" class="field-input num-font" />
+            </div>
+            <input id="adjMoneyNote" type="text" placeholder="وجہ (اوپننگ بیلنس / ریکنسلیشن)" class="field-input" />
+            <button onclick="handleMoneyAdjustment()" class="touch-btn w-full bg-amber-600 text-white text-sm">بیلنس اپ ڈیٹ کریں</button>
+          </div>
+        </div>
+
+        <!-- Cash & Bank Ledger -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">کیش و بینک لیجر</h3>
+            <select id="cbFilter" onchange="renderCashBankLedger()" class="field-input w-40 text-xs">
+              <option value="ALL">تمام ٹرانزیکشنز</option>
+              <option value="CASH">صرف کیش</option>
+              <option value="BANK">صرف بینک</option>
+            </select>
+          </div>
+          <div id="cashBankLedgerList" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 4. LEDGER & ORDERS -->
+<!-- ... existing code ... -->
+  <!-- Fixed Bottom Navigation (Mobile) -->
+  <nav class="no-print bottom-nav lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 px-1.5 pt-1.5">
+    <div class="grid grid-cols-5 gap-1 max-w-md mx-auto">
+      <button data-tab="dashboard" class="nav-btn active flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold">
+        <span class="text-base leading-none">📊</span>
+        <span class="mt-1">ڈیش بورڈ</span>
+      </button>
+      <button data-tab="pos" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none">🧾</span>
+        <span class="mt-1">بلنگ</span>
+      </button>
+      <button data-tab="stock" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none">📦</span>
+        <span class="mt-1">اسٹاک</span>
+      </button>
+      <button data-tab="cashbank" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none">🏦</span>
+        <span class="mt-1">کیش/بینک</span>
+      </button>
+      <button data-tab="ledger" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-600">
+        <span class="text-base leading-none">👥</span>
+        <span class="mt-1">کھاتہ</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Receive Payment Modal -->
+  <div id="payModal" class="fixed inset-0 z-50 bg-slate-900/60 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
+      <h3 class="font-bold text-slate-900 text-base">وصولی درج کریں (Receive Payment)</h3>
+      <p id="payModalMeta" class="text-xs text-slate-600"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">طریقہ</label>
+          <select id="payMethod" class="field-input">
+            <option value="CASH">کیش (Cash)</option>
+            <option value="BANK">بینک / آن لائن</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">وصول شدہ رقم (Rs.)</label>
+          <input id="payAmount" type="number" min="1" inputmode="numeric" class="field-input num-font" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">نوٹ</label>
+        <input id="payNote" type="text" placeholder="کیش / جاز کیش / بینک" class="field-input" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closePayModal()" class="touch-btn border border-slate-300 text-slate-700 text-sm">منسوخ</button>
+        <button onclick="savePayment()" class="btn-primary touch-btn text-sm">محفوظ کریں</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Printable Invoice Modal -->
+<!-- ... existing code ... -->
+    const DEMO_DB = {
+      cashInHand: 18500,
+      bankBalance: 64000,
+      materials: [
+        { id: 'm1', name: 'چائنا فلیکس (China Flex)', rate: 65, stockSqft: 2250, minStock: 500 },
+        { id: 'm2', name: 'اسٹار فلیکس (Star Flex)', rate: 95, stockSqft: 1120, minStock: 400 },
+        { id: 'm3', name: 'ونائل اسٹیکر (Vinyl)', rate: 125, stockSqft: 210, minStock: 300 },
+        { id: 'm4', name: 'پی وی سی شیٹ (PVC)', rate: 165, stockSqft: 140, minStock: 200 },
+        { id: 'm5', name: 'بیک لٹ فلیکس (Backlit)', rate: 145, stockSqft: 640, minStock: 250 }
+      ],
+      stockLogs: [
+        { id: 's1', date: new Date().toISOString(), materialId: 'm1', materialName: 'چائنا فلیکس (China Flex)', type: 'ADD', sqft: 2250, note: 'ابتدائی رول اسٹاک' },
+        { id: 's2', date: new Date().toISOString(), materialId: 'm2', materialName: 'اسٹار فلیکس (Star Flex)', type: 'ADD', sqft: 1120, note: 'ابتدائی رول اسٹاک' }
+      ],
+      orders: [
+        {
+          id: 'INV-201',
+          date: new Date().toISOString(),
+          customerName: 'الفتح ٹریڈرز',
+          customerPhone: '0300-4455667',
+          status: 'Printing',
+          paymentMethod: 'CASH',
+          note: 'پکٹ اور آئی لیٹ',
+          items: [
+            { materialId: 'm1', materialName: 'چائنا فلیکس (China Flex)', size: '12ft × 5ft × 1', sqft: 60, rate: 65, finishing: 400, total: 4300 }
+          ],
+          totalSqft: 60,
+          totalAmount: 4300,
+          paidAmount: 2000
+        },
+        {
+          id: 'INV-202',
+          date: new Date().toISOString(),
+          customerName: 'مدینہ میڈیکل اسٹور',
+          customerPhone: '0321-8899001',
+          status: 'Ready',
+          paymentMethod: 'BANK',
+          note: 'سائن بورڈ',
+          items: [
+            { materialId: 'm2', materialName: 'اسٹار فلیکس (Star Flex)', size: '10ft × 3ft × 1', sqft: 30, rate: 95, finishing: 250, total: 3100 }
+          ],
+          totalSqft: 30,
+          totalAmount: 3100,
+          paidAmount: 3100
+        }
+      ],
+      payments: [],
+      moneyLogs: [
+        { id: 'ml1', date: new Date().toISOString(), account: 'CASH', type: 'OPENING', amount: 18500, cashAfter: 18500, bankAfter: 64000, ref: 'ابتدائی کیش بیلنس' },
+        { id: 'ml2', date: new Date().toISOString(), account: 'BANK', type: 'OPENING', amount: 64000, cashAfter: 18500, bankAfter: 64000, ref: 'ابتدائی بینک بیلنس' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+          localStorage.setItem(DB_KEY, JSON.stringify(DEMO_DB));
+          return structuredClone(DEMO_DB);
+        }
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.cashInHand !== 'number') parsed.cashInHand = 0;
+        if (typeof parsed.bankBalance !== 'number') parsed.bankBalance = 0;
+        if (!Array.isArray(parsed.moneyLogs)) parsed.moneyLogs = [];
+        return parsed;
+      } catch {
+        return structuredClone(DEMO_DB);
+      }
+    }
+<!-- ... existing code ... -->
+    function logMoney(account, type, amount, ref) {
+      state.moneyLogs.unshift({
+        id: 'ml_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        date: new Date().toISOString(),
+        account,
+        type,
+        amount: Number(amount),
+        cashAfter: Number(state.cashInHand),
+        bankAfter: Number(state.bankBalance),
+        ref: ref || ''
+      });
+    }
+
+    function onPosPaymentMethodChange() {
+      const m = document.getElementById('posPaymentMethod').value;
+      document.getElementById('posPayCashBox').classList.toggle('hidden', m !== 'CASH');
+      document.getElementById('posPayBankBox').classList.toggle('hidden', m !== 'BANK');
+      document.getElementById('posPaySplitBox').classList.toggle('hidden', m !== 'SPLIT');
+      updatePosTotals();
+    }
+
+    function getPosAdvanceBreakdown() {
+      const m = document.getElementById('posPaymentMethod').value;
+      if (m === 'CASH') {
+        const c = Math.max(0, parseFloat(document.getElementById('posAdvanceCash').value) || 0);
+        return { method: m, cash: c, bank: 0 };
+      }
+      if (m === 'BANK') {
+        const b = Math.max(0, parseFloat(document.getElementById('posAdvanceBank').value) || 0);
+        return { method: m, cash: 0, bank: b };
+      }
+      const c = Math.max(0, parseFloat(document.getElementById('posSplitCash').value) || 0);
+      const b = Math.max(0, parseFloat(document.getElementById('posSplitBank').value) || 0);
+      return { method: m, cash: c, bank: b };
+    }
+
+    function updatePosTotals() {
+      const sqft = draftItems.reduce((s, i) => s + i.sqft, 0);
+      const total = draftItems.reduce((s, i) => s + i.total, 0);
+      const adv = getPosAdvanceBreakdown();
+      const paid = adv.cash + adv.bank;
+      const bal = Math.max(0, total - paid);
+
+      document.getElementById('posSumSqft').textContent = fmtSqft(sqft);
+      document.getElementById('posSumTotal').textContent = fmtRs(total);
+      document.getElementById('posSumPaid').textContent = fmtRs(paid);
+      document.getElementById('posSumBalance').textContent = fmtRs(bal);
+    }
+
+    function submitOrder() {
+      const customerName = document.getElementById('posCustomerName').value.trim();
+      const customerPhone = document.getElementById('posCustomerPhone').value.trim();
+      const status = document.getElementById('posStatus').value;
+      const note = document.getElementById('posOrderNote').value.trim();
+      const adv = getPosAdvanceBreakdown();
+      const advanceTotal = adv.cash + adv.bank;
+
+      if (!customerName) return toast('کسٹمر کا نام درج کریں', true);
+      if (!draftItems.length) return toast('کم از کم ایک آئٹم شامل کریں', true);
+
+      // Stock check with clear warning
+      const neededMap = {};
+      draftItems.forEach(it => {
+        neededMap[it.materialId] = (neededMap[it.materialId] || 0) + it.sqft;
+      });
+      for (const [mId, reqSqft] of Object.entries(neededMap)) {
+        const mat = state.materials.find(m => m.id === mId);
+        if (!mat || mat.stockSqft < reqSqft) {
+          toast(`وارننگ: ${mat?.name || 'آئٹم'} کا اسٹاک ناکافی ہے (${reqSqft.toFixed(1)} sq.ft درکار)، منفی اسٹاک میں درج کیا جا رہا ہے`, true);
+        }
+      }
+
+      const id = 'INV-' + (201 + state.orders.length + Math.floor(Math.random() * 90));
+      const totalSqft = draftItems.reduce((s, i) => s + i.sqft, 0);
+      const totalAmount = draftItems.reduce((s, i) => s + i.total, 0);
+
+      for (const [mId, reqSqft] of Object.entries(neededMap)) {
+        const mat = state.materials.find(m => m.id === mId);
+        if (mat) {
+          mat.stockSqft = Number((mat.stockSqft - reqSqft).toFixed(2));
+          state.stockLogs.unshift({
+            id: 's_' + Date.now() + '_' + mId,
+            date: new Date().toISOString(),
+            materialId: mat.id,
+            materialName: mat.name,
+            type: 'SALE',
+            sqft: -reqSqft,
+            note: `بل ${id} (${customerName})`
+          });
+        }
+      }
+
+      const paidApplied = Math.min(advanceTotal, totalAmount);
+      const cashApplied = Math.min(adv.cash, paidApplied);
+      const bankApplied = Math.max(0, paidApplied - cashApplied);
+
+      if (cashApplied > 0) {
+        state.cashInHand = Number((state.cashInHand + cashApplied).toFixed(2));
+        logMoney('CASH', 'ORDER_ADVANCE', cashApplied, `بل ${id} ایڈوانس (${customerName})`);
+      }
+      if (bankApplied > 0) {
+        state.bankBalance = Number((state.bankBalance + bankApplied).toFixed(2));
+        logMoney('BANK', 'ORDER_ADVANCE', bankApplied, `بل ${id} ایڈوانس (${customerName})`);
+      }
+
+      const order = {
+        id,
+        date: new Date().toISOString(),
+        customerName,
+        customerPhone,
+        status,
+        paymentMethod: adv.method,
+        note,
+        items: structuredClone(draftItems),
+        totalSqft,
+        totalAmount,
+        paidAmount: paidApplied
+      };
+
+      state.orders.unshift(order);
+      saveState();
+
+      draftItems = [];
+      document.getElementById('posCustomerName').value = '';
+      document.getElementById('posCustomerPhone').value = '';
+      document.getElementById('posAdvanceCash').value = '0';
+      document.getElementById('posAdvanceBank').value = '0';
+      document.getElementById('posSplitCash').value = '0';
+      document.getElementById('posSplitBank').value = '0';
+      document.getElementById('posOrderNote').value = '';
+      renderDraftItems();
+      renderAll();
+      toast(`بل ${id} محفوظ ہو گیا`);
+      openInvoice(id);
+    }
+<!-- ... existing code ... -->
+    // --- CASH & BANK ACTIONS ---
+    function handleDepositToBank() {
+      const amt = parseFloat(document.getElementById('depositAmount').value) || 0;
+      const ref = document.getElementById('depositRef').value.trim() || 'کیش بینک میں جمع';
+      if (amt <= 0) return toast('درست رقم درج کریں', true);
+      if (state.cashInHand < amt) return toast('موجودہ کیش ناکافی ہے', true);
+
+      state.cashInHand = Number((state.cashInHand - amt).toFixed(2));
+      state.bankBalance = Number((state.bankBalance + amt).toFixed(2));
+      logMoney('CASH', 'DEPOSIT_OUT', -amt, `${ref} → بینک`);
+      logMoney('BANK', 'DEPOSIT_IN', amt, `${ref} ← کیش`);
+
+      saveState();
+      document.getElementById('depositAmount').value = '';
+      document.getElementById('depositRef').value = '';
+      renderAll();
+      toast(`${fmtRs(amt)} بینک میں جمع کرا دی گئی`);
+    }
+
+    function handleWithdrawFromBank() {
+      const amt = parseFloat(document.getElementById('withdrawAmount').value) || 0;
+      const ref = document.getElementById('withdrawRef').value.trim() || 'بینک سے کیش نکلوائی';
+      if (amt <= 0) return toast('درست رقم درج کریں', true);
+      if (state.bankBalance < amt) return toast('بینک بیلنس ناکافی ہے', true);
+
+      state.bankBalance = Number((state.bankBalance - amt).toFixed(2));
+      state.cashInHand = Number((state.cashInHand + amt).toFixed(2));
+      logMoney('BANK', 'WITHDRAW_OUT', -amt, `${ref} → کیش`);
+      logMoney('CASH', 'WITHDRAW_IN', amt, `${ref} ← بینک`);
+
+      saveState();
+      document.getElementById('withdrawAmount').value = '';
+      document.getElementById('withdrawRef').value = '';
+      renderAll();
+      toast(`${fmtRs(amt)} بینک سے کیش نکال لی گئی`);
+    }
+
+    function handleRecordExpense() {
+      const src = document.getElementById('expenseSource').value;
+      const amt = parseFloat(document.getElementById('expenseAmount').value) || 0;
+      const note = document.getElementById('expenseNote').value.trim() || 'خرچہ';
+      if (amt <= 0) return toast('درست خرچہ رقم درج کریں', true);
+
+      if (src === 'CASH') {
+        if (state.cashInHand < amt) return toast('موجودہ کیش ناکافی ہے', true);
+        state.cashInHand = Number((state.cashInHand - amt).toFixed(2));
+        logMoney('CASH', 'EXPENSE', -amt, note);
+      } else {
+        if (state.bankBalance < amt) return toast('بینک بیلنس ناکافی ہے', true);
+        state.bankBalance = Number((state.bankBalance - amt).toFixed(2));
+        logMoney('BANK', 'EXPENSE', -amt, note);
+      }
+
+      saveState();
+      document.getElementById('expenseAmount').value = '';
+      document.getElementById('expenseNote').value = '';
+      renderAll();
+      toast('خرچہ درج ہو گیا');
+    }
+
+    function handleMoneyAdjustment() {
+      const acc = document.getElementById('adjAccount').value;
+      const delta = parseFloat(document.getElementById('adjMoneyAmount').value) || 0;
+      const note = document.getElementById('adjMoneyNote').value.trim() || 'اوپننگ / ایڈجسٹمنٹ';
+      if (delta === 0) return toast('غیر صفری رقم درج کریں', true);
+
+      if (acc === 'CASH') {
+        state.cashInHand = Number((state.cashInHand + delta).toFixed(2));
+        logMoney('CASH', 'ADJUSTMENT', delta, note);
+      } else {
+        state.bankBalance = Number((state.bankBalance + delta).toFixed(2));
+        logMoney('BANK', 'ADJUSTMENT', delta, note);
+      }
+
+      saveState();
+      document.getElementById('adjMoneyAmount').value = '';
+      document.getElementById('adjMoneyNote').value = '';
+      renderAll();
+      toast('بیلنس اپ ڈیٹ ہو گیا');
+    }
+
+    // --- PAYMENTS & ORDERS ---
+    function openPayModal(orderId) {
+      const ord = state.orders.find(o => o.id === orderId);
+      if (!ord) return;
+      const bal = Math.max(0, ord.totalAmount - ord.paidAmount);
+      payingOrderId = orderId;
+      document.getElementById('payModalMeta').textContent = `${ord.id} • ${ord.customerName} • بقایا: ${fmtRs(bal)}`;
+      document.getElementById('payMethod').value = 'CASH';
+      document.getElementById('payAmount').value = bal;
+      document.getElementById('payNote').value = '';
+      document.getElementById('payModal').classList.remove('hidden');
+      document.getElementById('payModal').classList.add('flex');
+    }
+
+    function closePayModal() {
+      payingOrderId = null;
+      document.getElementById('payModal').classList.add('hidden');
+      document.getElementById('payModal').classList.remove('flex');
+    }
+
+    function savePayment() {
+      const ord = state.orders.find(o => o.id === payingOrderId);
+      const method = document.getElementById('payMethod').value;
+      const amt = parseFloat(document.getElementById('payAmount').value) || 0;
+      const note = document.getElementById('payNote').value.trim() || 'وصولی';
+      if (!ord || amt <= 0) return toast('درست رقم درج کریں', true);
+
+      const applied = Math.min(amt, Math.max(0, ord.totalAmount - ord.paidAmount));
+      ord.paidAmount += applied;
+
+      if (method === 'BANK') {
+        state.bankBalance = Number((state.bankBalance + applied).toFixed(2));
+        logMoney('BANK', 'RECEIPT', applied, `بل ${ord.id} (${ord.customerName}) - ${note}`);
+      } else {
+        state.cashInHand = Number((state.cashInHand + applied).toFixed(2));
+        logMoney('CASH', 'RECEIPT', applied, `بل ${ord.id} (${ord.customerName}) - ${note}`);
+      }
+
+      state.payments.unshift({
+        id: 'p_' + Date.now(),
+        date: new Date().toISOString(),
+        orderId: ord.id,
+        customerName: ord.customerName,
+        method,
+        amount: applied,
+        note
+      });
+      saveState();
+      closePayModal();
+      renderAll();
+      toast(`${fmtRs(applied)} (${method === 'BANK' ? 'بینک' : 'کیش'}) وصولی درج ہو گئی`);
+    }
+<!-- ... existing code ... -->
+    // --- RENDERERS ---
+    function renderDashboard() {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const todaySales = state.orders
+        .filter(o => (o.date || '').slice(0, 10) === todayStr)
+        .reduce((s, o) => s + o.totalAmount, 0);
+      const totalPending = state.orders.reduce((s, o) => s + Math.max(0, o.totalAmount - o.paidAmount), 0);
+      const totalStock = state.materials.reduce((s, m) => s + m.stockSqft, 0);
+      const lowMats = state.materials.filter(m => m.stockSqft <= m.minStock);
+
+      document.getElementById('kpiCashInHand').textContent = fmtRs(state.cashInHand);
+      document.getElementById('kpiBankBalance').textContent = fmtRs(state.bankBalance);
+      document.getElementById('kpiTodaySales').textContent = fmtRs(todaySales);
+      document.getElementById('kpiPending').textContent = fmtRs(totalPending);
+      document.getElementById('kpiStock').textContent = fmtSqft(totalStock);
+      document.getElementById('kpiLowCount').textContent = lowMats.length;
+<!-- ... existing code ... -->
+    function renderCashBankLedger() {
+      document.getElementById('cbCashBalance').textContent = fmtRs(state.cashInHand);
+      document.getElementById('cbBankBalance').textContent = fmtRs(state.bankBalance);
+
+      const filter = document.getElementById('cbFilter')?.value || 'ALL';
+      const logs = state.moneyLogs.filter(l => filter === 'ALL' || l.account === filter);
+
+      document.getElementById('cashBankLedgerList').innerHTML = logs.length
+        ? logs.slice(0, 40).map(l => {
+          const isPos = l.amount >= 0;
+          const accBadge = l.account === 'BANK'
+            ? 'bg-indigo-100 text-indigo-800'
+            : 'bg-emerald-100 text-emerald-800';
+          return `
+            <div class="rounded-xl border border-slate-200 p-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] ${accBadge}">${l.account}</span>
+                  <span>${l.type}</span>
+                </p>
+                <p class="text-xs text-slate-500 truncate">${l.ref || '-'} • <span class="num-font">${new Date(l.date).toLocaleDateString('en-GB')}</span></p>
+                <p class="text-[11px] text-slate-400 num-font">بعد از ٹرانزیکشن: Cash ${fmtRs(l.cashAfter)} | Bank ${fmtRs(l.bankAfter)}</p>
+              </div>
+              <span class="font-bold num-font shrink-0 ${isPos ? 'text-emerald-700' : 'text-rose-700'}">
+                ${isPos ? '+' : ''}${fmtRs(l.amount)}
+              </span>
+            </div>
+          `;
+        }).join('')
+        : '<p class="text-xs text-slate-400 text-center py-4">کوئی ٹرانزیکشن موجود نہیں</p>';
+    }
+
+    function renderAll() {
+      populateSelects();
+      renderDashboard();
+      renderStock();
+      renderCashBankLedger();
+      renderCustomerLedger();
+      renderOrdersList();
+      renderDraftItems();
+      onPosMaterialChange();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
