@@ -1,0 +1,32 @@
+name: Import Gemini share artifact
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/gemini-import.yml
+      - scripts/extract_gemini.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract artifacts from the Gemini share page
+        run: python3 scripts/extract_gemini.py
+      - name: Commit extracted files to main
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gemini-import
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Import Gemini share artifacts for extraction"
+            git push origin HEAD:main
+          fi
