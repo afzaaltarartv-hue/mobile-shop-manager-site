@@ -1,10 +1,7 @@
-page characters: 873364 (chosen android-chrome)
+page characters: 24490048 (chosen android-chrome)
 candidates:
-  android-chrome: len=873364 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
-  desktop-chrome: len=871173 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
-  googlebot: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 events=0
-errors (1):
-  script json error: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  android-chrome try 1: len=24490048 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 events=97
+errors (0):
 titles: []
 queries (0):
 artifacts (0):
