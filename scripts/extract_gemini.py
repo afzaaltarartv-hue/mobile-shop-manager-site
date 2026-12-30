@@ -148,11 +148,23 @@ def main() -> None:
                     pass
             raw = raw.replace("\\n", "\n").replace('\\"', '"')
 
-    if not artifacts:
-        with open(os.path.join(OUT_DIR, "page.html"), "w", encoding="utf-8") as f:
-            f.write(html)
-
     lines = [f"page characters: {len(html)} (chosen {best_name})", "candidates:"] + ["  " + d for d in diag_lines]
+    if not artifacts:
+        first = html.find("codeImmersiveArtifact")
+        lines.append(f"first codeImmersiveArtifact at {first}")
+        if first >= 0:
+            lines.append("excerpt-before: " + repr(html[max(0, first - 400):first]))
+            lines.append("excerpt-after: " + repr(html[first:first + 900]))
+        count = 0
+        for m in re.finditer(r"<script\b[^>]*>", html):
+            start = m.end()
+            end = html.find("</script>", start)
+            block = html[start:end if end >= 0 else start + 500]
+            if "codeImmersiveArtifact" in block or "sharedConversation" in block:
+                lines.append(f"script at {m.start()} len={len(block)} head={block[:300]!r}")
+                count += 1
+                if count >= 4:
+                    break
     lines += [f"titles: {titles}", f"queries ({len(queries)}):"]
     for i, q in enumerate(queries, 1):
         lines.append(f"  {i}. {q[:400]}")
