@@ -1,15 +1,10 @@
-page characters: 24490237 (chosen android-chrome)
+page characters: 873364 (chosen android-chrome)
 candidates:
-  desktop-chrome: len=24486723 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 initData=3 batchexecute=0 events=97 signin=3
-  googlebot: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 initData=0 batchexecute=0 events=0 signin=0
-  android-chrome: len=24490237 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 initData=3 batchexecute=0 events=97 signin=3
-  python-default: len=871816 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 initData=3 batchexecute=0 events=31 signin=3
-first codeImmersiveArtifact at 921100
-excerpt-before: 't_boq_bard_application_ast_ImmersiveEntryPoint\\",\\"__isAstRootNode\\":\\"assistant_boq_bard_application_ast_ImmersiveEntryPoint\\",\\"immersiveEntryChip\\":{\\"artifactId\\":\\"c_a96c7852a7057a9e_flex_printing_pos.html\\",\\"isVisible\\":null,\\"type\\":\\"TYPE_CODE_IMMERSIVE\\",\\"title\\":\\"فلیکس پرنٹنگ شاپ مینجمنٹ ایپ\\",\\"collapseInlinePreview\\":null},\\"artifact\\":{\\"artifactType\\":null,\\"immersiveArtifact\\":\\"'
-excerpt-after: 'codeImmersiveArtifact\\",\\"id\\":\\"grf1.CAESEkdFTUlOSV9XRUJfR1JBUEhRTBouYXNzaXN0YW50X2xhbWRhX0NsaWVudEltbWVyc2l2ZUFydGlmYWN0Q29udGVudCIgmC0I8iG42LqSVGkFa0t2l3kZioqu1NTBpgoaCOZlCe8qKWNfYTk2Yzc4NTJhNzA1N2E5ZV9mbGV4X3ByaW50aW5nX3Bvcy5odG1s\\",\\"artifactId\\":\\"c_a96c7852a7057a9e_flex_printing_pos.html\\",\\"isComplete\\":true,\\"codeImmersiveArtifact\\":{\\"code\\":\\"```html\\\\n\\\\u003c!DOCTYPE html\\\\u003e\\\\n\\\\u003chtml lang\\\\u003d\\\\\\"ur\\\\\\" dir\\\\u003d\\\\\\"rtl\\\\\\"\\\\u003e\\\\n\\\\u003chead\\\\u003e\\\\n  \\\\u003cmeta charset\\\\u003d\\\\\\"UTF-8\\\\\\" /\\\\u003e\\\\n  \\\\u003cmeta name\\\\u003d\\\\\\"viewport\\\\\\" content\\\\u003d\\\\\\"width\\\\u003ddevice-width, initial-scale\\\\u003d1.0\\\\\\" /\\\\u003e\\\\n  \\\\u003ctitle\\\\u003eفلیکس پرنٹنگ شاپ مینجمنٹ ایپ\\\\u003c/title\\\\u003e\\\\n  \\\\u003cscript src\\\\u003d\\\\\\"https://cdn.tailwindcss.com\\\\\\"\\\\u003e\\\\u003c/script\\\\u003e\\\\n  \\\\u003clink rel\\\\u003d\\\\\\"preconnect\\\\\\" href\\\\u003d\\\\\\"https://fonts.goog'
-script at 809409 len=180 head='{"expected":[{"id":"sharedConversation:0","querySignature":"2/vAsZDskYw8hC8djue6mMyhKV/gjwnU4ZDjqmdFriezM\\u003d","variables":{"externalUrlId":"f6c00b9f4821788dd04791f7882e1018"}}]}'
-script at 901389 len=23569814 head='{"events":[{"id":"sharedConversation:0","kind":"chunk","chunk":"[{\\"data\\":{\\"viewer\\":{\\"preferences\\":null,\\"rpcs\\":{\\"getSharedConversation\\":{\\"sharedConversation\\":{\\"externalUrlId\\":\\"f6c00b9f4821788dd04791f7882e1018\\",\\"takedownMetadata\\":null,\\"landingPageMetadata\\":{\\"title\\":\\"فلیکس پرنٹنگ'
-script at 24483212 len=117 head='{"events":[{"id":"sharedConversation:0","kind":"chunk","chunk":"]"},{"id":"sharedConversation:0","kind":"complete"}]}'
+  android-chrome: len=873364 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
+  desktop-chrome: len=871173 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
+  googlebot: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 events=0
+errors (1):
+  script json error: JSONDecodeError: Expecting value: line 1 column 1 (char 0)
 titles: []
 queries (0):
 artifacts (0):
