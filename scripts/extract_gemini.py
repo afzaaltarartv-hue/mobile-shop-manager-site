@@ -182,19 +182,30 @@ def main() -> None:
     diag_lines = []
     best_name = ""
     best_html = ""
-    for name, ua in CANDIDATES:
-        try:
-            candidate = fetch(URL, ua)
-        except Exception as exc:
-            diag_lines.append(f"{name}: fetch failed: {type(exc).__name__} {exc}")
-            continue
-        diag_lines.append(f"{name}: {markers(candidate)}")
-        print("candidate", name, markers(candidate))
-        score = (candidate.count("codeImmersiveArtifact"), len(candidate))
-        best_score = (best_html.count("codeImmersiveArtifact"), len(best_html))
-        if not best_html or score > best_score:
-            best_html = candidate
-            best_name = name
+    import time
+
+    attempts = 0
+    while attempts < 9 and best_html.count("codeImmersiveArtifact") == 0:
+        for name, ua in CANDIDATES:
+            attempts += 1
+            if attempts > 9:
+                break
+            try:
+                candidate = fetch(URL, ua)
+            except Exception as exc:
+                diag_lines.append(f"{name} try {attempts}: fetch failed: {type(exc).__name__} {exc}")
+                continue
+            diag_lines.append(f"{name} try {attempts}: {markers(candidate)}")
+            print("candidate", name, "try", attempts, markers(candidate))
+            score = (candidate.count("codeImmersiveArtifact"), len(candidate))
+            best_score = (best_html.count("codeImmersiveArtifact"), len(best_html))
+            if not best_html or score > best_score:
+                best_html = candidate
+                best_name = name
+            if candidate.count("codeImmersiveArtifact") > 0:
+                break
+        if best_html.count("codeImmersiveArtifact") == 0:
+            time.sleep(2)
 
     html = best_html
     sink = {"artifacts": [], "queries": [], "titles": [], "keys": set()}
