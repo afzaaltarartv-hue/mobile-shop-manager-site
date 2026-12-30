@@ -1,10 +1,6 @@
-page characters: 24487730 (chosen desktop-chrome)
+page characters: 24490263 (chosen android-chrome)
 candidates:
-  android-chrome try 1: len=873388 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
-  desktop-chrome try 2: len=870031 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
-  googlebot try 3: len=1888 title='\u200eGemini - فلیکس پرنٹنگ ایپ ڈیویلپمنٹ' codeArtifact=0 sharedConv=0 events=0
-  android-chrome try 4: len=873442 title='\u200eGemini – direct access to Google AI' codeArtifact=0 sharedConv=0 events=29
-  desktop-chrome try 5: len=24487730 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 events=97
+  android-chrome try 1: len=24490263 title='\u200eGemini – direct access to Google AI' codeArtifact=168 sharedConv=5 events=97
 errors (1):
   string json failed len=21755065: JSONDecodeError: Expecting ',' delimiter: line 1 column 21755066 (char 21755065)
 titles: []
