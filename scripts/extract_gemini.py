@@ -11,23 +11,36 @@ import urllib.request
 
 URL = "https://gemini.google.com/share/f6c00b9f4821788dd04791f7882e1018?skid=f4af7f18-5418-42ed-9735-f3cb926327fa"
 OUT_DIR = "gemini-import"
-UA = (
-    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
-)
+
+CANDIDATES = [
+    ("desktop-chrome", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"),
+    ("googlebot", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"),
+    ("android-chrome", "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"),
+    ("python-default", "Python-urllib/3.12"),
+]
 
 
-def fetch(url: str) -> str:
+def fetch(url: str, ua: str) -> str:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": UA,
+            "User-Agent": ua,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": "en-GB,en;q=0.9,ur;q=0.8",
         },
     )
     with urllib.request.urlopen(req, timeout=120) as resp:
         return resp.read().decode("utf-8", "replace")
+
+
+def markers(html: str) -> str:
+    title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
+    title = title_match.group(1).strip()[:80] if title_match else ""
+    return (
+        f"len={len(html)} title={title!r} codeArtifact={html.count('codeImmersiveArtifact')} "
+        f"sharedConv={html.count('sharedConversation')} initData={html.count('AF_initDataCallback')} "
+        f"batchexecute={html.count('batchexecute')} events={html.count('events')} signin={html.count('Sign in')}"
+    )
 
 
 def walk(obj, artifacts, queries, titles, seen):
@@ -75,9 +88,32 @@ def strip_fences(code: str):
 
 
 def main() -> None:
-    html = fetch(URL)
-    print("downloaded", len(html), "characters")
     os.makedirs(OUT_DIR, exist_ok=True)
+    best_name = ""
+    best_html = ""
+    diag_lines = []
+    for name, ua in CANDIDATES:
+        try:
+            candidate = fetch(URL, ua)
+        except Exception as exc:
+            diag_lines.append(f"{name}: fetch failed: {type(exc).__name__} {exc}")
+            print("candidate", name, "failed", exc)
+            continue
+        print("candidate", name, markers(candidate))
+        diag_lines.append(f"{name}: {markers(candidate)}")
+        html_probe = candidate
+        is_better = (
+            not best_html
+            or ("codeImmersiveArtifact" in candidate and "codeImmersiveArtifact" not in best_html)
+            or (("codeImmersiveArtifact" in candidate) == ("codeImmersiveArtifact" in best_html) and len(candidate) > len(best_html))
+        )
+        if is_better:
+            best_html = candidate
+            best_name = name
+        del html_probe
+
+    html = best_html
+    print("chosen page:", best_name, len(html), "characters")
 
     artifacts = []
     queries = []
@@ -101,7 +137,10 @@ def main() -> None:
     if not artifacts:
         raw = html
         for _ in range(2):
-            for candidate in (raw, raw[raw.find("{"):] if "{" in raw else raw):
+            candidates = [raw]
+            if "{" in raw:
+                candidates.append(raw[raw.find("{"):])
+            for candidate in candidates:
                 try:
                     walk(json.loads(candidate), artifacts, queries, titles, seen)
                     break
@@ -109,7 +148,12 @@ def main() -> None:
                     pass
             raw = raw.replace("\\n", "\n").replace('\\"', '"')
 
-    lines = [f"page characters: {len(html)}", f"titles: {titles}", f"queries ({len(queries)}):"]
+    if not artifacts:
+        with open(os.path.join(OUT_DIR, "page.html"), "w", encoding="utf-8") as f:
+            f.write(html)
+
+    lines = [f"page characters: {len(html)} (chosen {best_name})", "candidates:"] + ["  " + d for d in diag_lines]
+    lines += [f"titles: {titles}", f"queries ({len(queries)}):"]
     for i, q in enumerate(queries, 1):
         lines.append(f"  {i}. {q[:400]}")
     lines.append(f"artifacts ({len(artifacts)}):")
@@ -140,8 +184,6 @@ def main() -> None:
     with open(os.path.join(OUT_DIR, "summary.json"), "w", encoding="utf-8") as f:
         json.dump({"queries": queries, "titles": titles, "artifacts": meta}, f, ensure_ascii=False, indent=2)
     print("\n".join(lines))
-    if not artifacts:
-        raise SystemExit("no code artifacts found")
 
 
 if __name__ == "__main__":
